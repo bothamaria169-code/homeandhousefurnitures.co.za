@@ -12,7 +12,7 @@ import { useUser } from "@/store/user";
 import { SearchBar } from "./search-bar";
 
 export function Logo() {
-  return <Link href="/" className="flex min-h-11 flex-col items-start justify-center py-1 font-display text-base font-extrabold leading-tight tracking-tight lg:text-lg" aria-label="Home & House Furnitures, home page"><span>Home &amp; House</span><span className="rounded bg-primary px-1.5 text-sm leading-snug">Furnitures</span></Link>;
+  return <Link href="/" className="flex min-h-11 flex-col items-start justify-center py-1 font-display text-base font-extrabold leading-tight tracking-tight lg:text-lg" aria-label="Home & House Furnitures, home page"><span>Home &amp; House</span>{" "}<span className="rounded bg-primary px-1.5 text-sm leading-snug">Furnitures</span></Link>;
 }
 function CartCount() {
   const ready = useHydrated();
