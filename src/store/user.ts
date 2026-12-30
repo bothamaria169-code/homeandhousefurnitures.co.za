@@ -117,7 +117,7 @@ export const useUser = create<UserState>()(
         if (!get().referralCode) set({ referralCode: `BOOM${Math.random().toString(36).slice(2, 7).toUpperCase()}` });
       },
     }),
-    { name: "casaboom-user", version: 1 },
+    { name: "homeandhouse-user", version: 1 },
   ),
 );
 

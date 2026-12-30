@@ -113,6 +113,7 @@ export function PromoCode({ view }: { view: CartView }) {
 }
 
 export function Summary({ view }: { view: CartView }) {
+  const shipping = useCart((s) => s.shipping);
   const t = view.totals;
   const saved = view.lines.reduce((s, l) => s + (l.basePrice - l.unitPrice) * l.qty, 0) + t.discount;
   const row = "flex justify-between gap-3";
@@ -121,7 +122,7 @@ export function Summary({ view }: { view: CartView }) {
       <div className={row}><dt>Subtotal ({t.itemCount})</dt><dd className="tabular-nums">{money(t.subtotal)}</dd></div>
       {t.bundleDiscount > 0 && <div className={`${row} text-success`}><dt>Bundle discount</dt><dd className="tabular-nums">−{money(t.bundleDiscount)}</dd></div>}
       {t.couponDiscount > 0 && <div className={`${row} text-success`}><dt>Coupon {view.coupon?.code}</dt><dd className="tabular-nums">−{money(t.couponDiscount)}</dd></div>}
-      <div className={row}><dt>Shipping</dt><dd className={t.shipping === 0 ? "font-bold text-success" : "tabular-nums"}>{t.shipping === 0 ? "FREE" : money(t.shipping)}</dd></div>
+      <div className={row}><dt>{shipping === "collection" ? "Collection" : "Delivery"}</dt><dd className={t.shipping === 0 ? "font-bold text-success" : "tabular-nums"}>{t.shipping === 0 ? "FREE" : money(t.shipping)}</dd></div>
       <div className={`${row} items-baseline border-t border-line pt-2`}><dt className="font-bold">Total</dt><dd className="price text-2xl">{money(t.total)}</dd></div>
       {saved > 0 && <div className="text-right text-xs font-semibold text-success">You save {money(saved)} on this order</div>}
     </dl>

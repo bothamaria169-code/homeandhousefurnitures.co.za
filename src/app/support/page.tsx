@@ -8,7 +8,9 @@ import { money } from "@/lib/utils";
 export const metadata: Metadata = { title: "Help and support", description: "Answers on delivery, returns, coupons and orders, or send us a message." };
 const faqs = [
   { title: "Where is my order?", content: <p>Use the <Link href="/track" className="underline">tracking page</Link> with your order number and email, or open Orders in your account.</p> },
-  { title: "How much is shipping?", content: <p>Standard shipping is free on orders over {money(s.freeThreshold)}, and {money(s.standardFee)} below that. Express is {money(s.expressFee)} and takes {s.expressDays.join(" to ")} days.</p> },
+  { title: "Can I get a quote?", content: <p>Yes. Use the <Link href="/quote" className="underline">quote form</Link> for home, office or industrial furniture and our team will reply with a price.</p> },
+  { title: "Can I collect my order?", content: <p>Yes, for free. Choose &quot;I&apos;ll collect&quot; at checkout and we&apos;ll contact you when it&apos;s ready.</p> },
+  { title: "How much is delivery?", content: <p>Standard delivery is free on orders over {money(s.freeThreshold)}, and {money(s.standardFee)} below that. Express is {money(s.expressFee)} and takes {s.expressDays.join(" to ")} days.</p> },
   { title: "Can I return something?", content: <p>Yes, free within 30 days. See the <Link href="/returns" className="underline">returns policy</Link>.</p> },
   { title: "Why didn't my coupon work?", content: <p>Most coupons have a minimum spend and an end date, and each can be used once. Your cart shows how much more you need to spend.</p> },
   { title: "Can I combine coupons?", content: <p>One coupon per order. It does stack with sale prices and bundle discounts, and we pick your best one automatically.</p> },

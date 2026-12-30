@@ -1,5 +1,6 @@
 import "server-only";
-import { orderEta } from "./order-status";
+import { collectionText, orderEta } from "./order-status";
+import type { QuoteRequest } from "./quote-schema";
 import { site } from "./site";
 import type { Order } from "./types";
 import { money } from "./utils";
@@ -28,21 +29,23 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export async function sendOrderConfirmation(o: Order): Promise<boolean> {
   if (!o.email) return false;
+  const collect = o.shipping_method === "collection";
+  const arrival = collect ? `Collect from: ${collectionText}. ${orderEta(o)}.` : `Estimated arrival: ${orderEta(o)}`;
   const track = `${site.url}/track`;
   const line = (i: Order["items"][number]) => `${i.qty} x ${i.name} (${i.variant_label})`;
   const totals: [string, string][] = [
     ["Subtotal", money(o.subtotal)],
     ...(o.discount > 0 ? [["Discounts", `-${money(o.discount)}`] as [string, string]] : []),
-    ["Shipping", o.shipping > 0 ? money(o.shipping) : "Free"],
+    [collect ? "Collection" : "Delivery", o.shipping > 0 ? money(o.shipping) : "Free"],
     ["Total", money(o.total)],
   ];
   const row = (a: string, b: string) => `<tr><td style="padding:6px 0">${esc(a)}</td><td style="padding:6px 0;text-align:right;white-space:nowrap">${esc(b)}</td></tr>`;
   return send({
     to: o.email,
     subject: `Order ${o.order_number} confirmed`,
-    text: [`Thanks for your order!`, `Order ${o.order_number}`, `Estimated arrival: ${orderEta(o)}`, "",
+    text: [`Thanks for your order!`, `Order ${o.order_number}`, arrival, "",
       ...o.items.map((i) => `${line(i)}  ${money(i.unit_price * i.qty)}`), "", ...totals.map(([a, b]) => `${a}: ${b}`), "", `Track it: ${track}`].join("\n"),
-    html: `<div style="font-family:Arial,sans-serif;color:#222;max-width:560px;margin:auto"><h1 style="background:#FF6A00;padding:20px;margin:0;font-size:22px">${esc(site.name)}</h1><div style="padding:20px"><h2>Thanks for your order!</h2><p>Order <b>${esc(o.order_number)}</b><br>Estimated arrival: <b>${esc(orderEta(o))}</b></p><table style="width:100%;border-collapse:collapse">${o.items.map((i) => row(line(i), money(i.unit_price * i.qty))).join("")}<tr><td colspan="2" style="border-top:1px solid #ddd"></td></tr>${totals.map(([a, b]) => row(a, b)).join("")}</table><p><a href="${track}" style="display:inline-block;background:#222;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none">Track your order</a></p></div></div>`,
+    html: `<div style="font-family:Arial,sans-serif;color:#222;max-width:560px;margin:auto"><h1 style="background:#FF6A00;padding:20px;margin:0;font-size:22px">${esc(site.name)}</h1><div style="padding:20px"><h2>Thanks for your order!</h2><p>Order <b>${esc(o.order_number)}</b><br>${esc(arrival)}</p><table style="width:100%;border-collapse:collapse">${o.items.map((i) => row(line(i), money(i.unit_price * i.qty))).join("")}<tr><td colspan="2" style="border-top:1px solid #ddd"></td></tr>${totals.map(([a, b]) => row(a, b)).join("")}</table><p><a href="${track}" style="display:inline-block;background:#222;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none">Track your order</a></p></div></div>`,
   });
 }
 
@@ -53,5 +56,20 @@ export async function sendSupportMessage(m: { email: string; topic: string; mess
     to, replyTo: m.email, subject: `${m.topic} question from the website`,
     text: `From: ${m.email}\n\n${m.message}`,
     html: `<p>From: ${esc(m.email)}</p><p style="white-space:pre-wrap">${esc(m.message)}</p>`,
+  });
+}
+
+export async function sendQuoteRequest(q: QuoteRequest): Promise<boolean> {
+  const to = process.env.SUPPORT_EMAIL;
+  if (!to) return false;
+  const rows: [string, string][] = [
+    ["For", q.kind], ["Name", q.name], ...(q.company ? [["Company", q.company] as [string, string]] : []),
+    ["Email", q.email], ["Phone", q.phone], ["Delivery", q.delivery === "Deliver to me" ? `Deliver to ${q.area}` : q.delivery],
+    ...q.items.map((i): [string, string] => [`${i.qty} x`, i.what]), ...(q.notes ? [["Notes", q.notes] as [string, string]] : []),
+  ];
+  return send({
+    to, replyTo: q.email, subject: `Quote request: ${q.kind}, ${q.name.replace(/\s+/g, " ")}`,
+    text: rows.map(([a, b]) => `${a}: ${b}`).join("\n"),
+    html: `<table style="font-family:Arial,sans-serif">${rows.map(([a, b]) => `<tr><td style="padding:4px 16px 4px 0;vertical-align:top"><b>${esc(a)}</b></td><td style="white-space:pre-wrap">${esc(b)}</td></tr>`).join("")}</table>`,
   });
 }

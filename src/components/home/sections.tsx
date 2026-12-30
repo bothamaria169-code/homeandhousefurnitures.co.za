@@ -24,6 +24,15 @@ export function CategoryGrid() {
   );
 }
 
+export function QuoteBanner() {
+  return (
+    <section aria-label="Get a quote" className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-ink p-5 text-white lg:p-7">
+      <div className="min-w-0 flex-1 basis-64"><h2 className="text-xl lg:text-2xl">Home, office or industrial</h2><p className="mt-1 text-sm text-white/80">Furnishing a house, workshop, warehouse or whole building? Send us your list and our team will price it for you.</p></div>
+      <Link href="/quote" className="flex min-h-12 items-center rounded-full bg-primary px-6 font-bold text-ink hover:brightness-95">Get a quote</Link>
+    </section>
+  );
+}
+
 export function GameStrip() {
   const open = useUi((s) => s.open);
   const tile = "flex min-h-[84px] items-center gap-3 rounded-xl p-3 text-left transition hover:brightness-[1.03]";

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { CheckoutError, newOrderNumber, priceOrder } from "@/lib/checkout";
 import { checkoutSchema } from "@/lib/checkout-schema";
-import { site } from "@/lib/site";
+import { collectionPoint, site } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { adminSupabase, userSupabase } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
@@ -50,6 +50,7 @@ export async function POST(req: Request) {
 
     const stripe = getStripe();
     if (!stripe) return NextResponse.json({ order });
+    if (body.shippingMethod === "collection" && !collectionPoint.address) throw new CheckoutError("Collection isn't available yet. Please choose delivery.");
 
     order.status = "pending";
     order.demo = false;
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
       },
     }));
     if (totals.shipping > 0) {
-      lineItems.push({ quantity: 1, price_data: { currency: "zar", unit_amount: cents(totals.shipping), product_data: { name: body.shippingMethod === "express" ? "Express shipping" : "Standard shipping" } } });
+      lineItems.push({ quantity: 1, price_data: { currency: "zar", unit_amount: cents(totals.shipping), product_data: { name: body.shippingMethod === "express" ? "Express delivery" : "Standard delivery" } } });
     }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
       ...(discounts.length ? { discounts } : {}),
       ...(body.email ? { customer_email: body.email } : {}),
       ...(body.address ? {} : {
-        shipping_address_collection: { allowed_countries: ["ZA" as const] },
+        ...(body.shippingMethod === "collection" ? {} : { shipping_address_collection: { allowed_countries: ["ZA" as const] } }),
         phone_number_collection: { enabled: true },
       }),
       client_reference_id: order.id,

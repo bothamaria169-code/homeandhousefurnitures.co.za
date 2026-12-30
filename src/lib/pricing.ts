@@ -74,7 +74,7 @@ export function quote(lines: PriceLine[], coupon: Coupon | null, method: Shippin
   const allFree = lines.length > 0 && lines.every((l) => l.freeShipping);
   const freeStandard = subtotal >= threshold || allFree || active?.type === "shipping";
   let shipping = 0;
-  if (lines.length > 0) {
+  if (lines.length > 0 && method !== "collection") {
     if (method === "express") shipping = cents(shippingRules.expressFee);
     else shipping = freeStandard ? 0 : cents(shippingRules.standardFee);
   }

@@ -4,7 +4,6 @@ import { Coins, Heart, Home, LayoutGrid, ShoppingCart, TicketPercent, User } fro
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { categories } from "@/data/categories";
-import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useHydrated } from "@/store/hooks";
@@ -13,7 +12,7 @@ import { useUser } from "@/store/user";
 import { SearchBar } from "./search-bar";
 
 export function Logo() {
-  return <Link href="/" className="flex min-h-11 items-center font-display text-xl font-extrabold tracking-tight lg:text-2xl" aria-label={`${site.name} home`}>Casa<span className="ml-0.5 -rotate-3 rounded-md bg-primary px-1.5 leading-tight">Boom</span></Link>;
+  return <Link href="/" className="flex min-h-11 flex-col items-start justify-center py-1 font-display text-base font-extrabold leading-tight tracking-tight lg:text-lg" aria-label="Home & House Furnitures, home page"><span>Home &amp; House</span><span className="rounded bg-primary px-1.5 text-sm leading-snug">Furnitures</span></Link>;
 }
 function CartCount() {
   const ready = useHydrated();
@@ -43,7 +42,8 @@ export function Header() {
       <nav aria-label="Categories" className="container hidden gap-1 pb-1 lg:flex">
         <Link href="/shop?flash=1" className="rounded-full px-3 py-1.5 text-xs font-bold text-danger-dark hover:bg-danger-soft">⚡ Flash Sale</Link>
         {categories.map((c) => <Link key={c.id} href={`/shop?category=${c.slug}`} className="rounded-full px-3 py-1.5 text-xs font-medium hover:bg-surface">{c.name}</Link>)}
-        <Link href="/coupons" className="ml-auto rounded-full px-3 py-1.5 text-xs font-bold text-primary-dark hover:bg-primary-soft">Coupons</Link>
+        <Link href="/quote" className="ml-auto rounded-full bg-primary px-3 py-1.5 text-xs font-bold hover:brightness-95">Get a quote</Link>
+        <Link href="/coupons" className="rounded-full px-3 py-1.5 text-xs font-bold text-primary-dark hover:bg-primary-soft">Coupons</Link>
       </nav>
     </header>
   );

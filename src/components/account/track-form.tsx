@@ -20,7 +20,7 @@ export function TrackForm() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const n = number.trim().toUpperCase();
-    const bad = { number: n.length < 5 ? "Enter your order number, like CB-7K2M9QXA4T" : undefined, email: isEmail(email) ? undefined : "Enter the email you ordered with" };
+    const bad = { number: n.length < 5 ? "Enter your order number, like HH-7K2M9QXA4T" : undefined, email: isEmail(email) ? undefined : "Enter the email you ordered with" };
     setErrors(bad);
     setOrder(null);
     if (bad.number || bad.email) return;

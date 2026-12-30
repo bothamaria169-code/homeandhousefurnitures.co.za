@@ -1,4 +1,4 @@
--- CasaBoom schema. Apply with `supabase db push` or paste into the SQL editor.
+-- Home and House Furnitures schema. Apply with `supabase db push` or paste into the SQL editor.
 
 create type coupon_type as enum ('fixed', 'percent', 'shipping');
 create type coupon_source as enum ('public', 'wheel', 'checkin', 'coins');
@@ -76,7 +76,7 @@ create table orders (
   shipping         numeric(10,2) not null default 0,
   total            numeric(10,2) not null check (total >= 0),
   coupon_code      text,
-  shipping_method  text not null default 'standard',
+  shipping_method  text not null default 'standard' check (shipping_method in ('standard', 'express', 'collection')),
   shipping_address jsonb,
   payment_ref      text,
   -- Paid for, but stock ran out while the shopper was at Stripe. Needs a person.

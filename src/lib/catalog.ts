@@ -4,7 +4,6 @@ import { cache } from "react";
 import { categorySlug } from "@/data/categories";
 import { buildCoupons } from "@/data/coupons";
 import { buildProducts } from "@/data/products";
-import { buildReviews } from "@/data/reviews";
 import { hasSupabase } from "./env";
 import { adminSupabase, publicSupabase } from "./supabase/server";
 import type { CategorySlug, Coupon, Product, ProductPage, ProductQuery, Review } from "./types";
@@ -41,7 +40,7 @@ export const getAllProducts = cache(async (): Promise<Product[]> => {
   return (await fetchProducts()).map((p) => settleFlash(p, now));
 });
 
-const popularity = (p: Product) => p.sold_count * (0.6 + p.discount_pct / 100) * (p.stock > 0 ? 1 : 0);
+const popularity = (p: Product) => (1 + p.sold_count) * (0.6 + p.discount_pct / 100) * (p.stock > 0 ? 1 : 0);
 
 export async function queryProducts(q: ProductQuery): Promise<ProductPage> {
   const words = (q.q ?? "").toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.replace(/s$/, ""));
@@ -88,7 +87,7 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
 
 export async function getReviews(product: Product): Promise<Review[]> {
   const db = publicSupabase();
-  if (!db) return buildReviews(product);
+  if (!db) return [];
   const { data, error } = await db
     .from("reviews").select("*").eq("product_id", product.id)
     .order("created_at", { ascending: false }).limit(30).returns<Review[]>();

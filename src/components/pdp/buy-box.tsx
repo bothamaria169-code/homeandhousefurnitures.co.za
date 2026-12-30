@@ -1,5 +1,6 @@
 "use client";
-import { ShieldCheck, ShoppingCart, Truck, Users } from "lucide-react";
+import { Store, ShoppingCart, Truck } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -8,17 +9,16 @@ import { useAddToCart } from "@/components/product/use-add-to-cart";
 import { WishlistButton } from "@/components/product/wishlist-button";
 import { Button } from "@/components/ui/button";
 import { QtyStepper } from "@/components/ui/misc";
-import { demoSignals } from "@/lib/env";
 import { MAX_QTY, shippingRules } from "@/lib/site";
 import type { Coupon, Product, Variant } from "@/lib/types";
-import { cn, deliveryWindow, hash, money } from "@/lib/utils";
+import { cn, deliveryWindow, money } from "@/lib/utils";
 import { defaultVariant, swatches } from "@/lib/variants";
 import { useCart } from "@/store/cart";
 import { useHydrated } from "@/store/hooks";
 import { useUser } from "@/store/user";
 
 type Axis = "color" | "size" | "material";
-const axes: { key: Axis; label: string }[] = [{ key: "color", label: "Color" }, { key: "size", label: "Size" }, { key: "material", label: "Material" }];
+const axes: { key: Axis; label: string }[] = [{ key: "color", label: "Colour" }, { key: "size", label: "Size" }, { key: "material", label: "Material" }];
 
 export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupon | null }) {
   const router = useRouter();
@@ -51,7 +51,7 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
     <div className="space-y-4">
       <div>
         <div className="flex items-start justify-between gap-2"><h1 className="text-xl lg:text-3xl">{p.name}</h1><WishlistButton id={p.id} name={p.name} className="-mr-2 shrink-0 [&>span]:h-10 [&>span]:w-10" /></div>
-        <a href="#reviews" className="mt-1 inline-flex min-h-8 items-center"><Rating value={p.rating} count={p.review_count} sold={p.sold_count} className="text-xs" /></a>
+        {p.review_count > 0 && <a href="#reviews" className="mt-1 inline-flex min-h-8 items-center"><Rating value={p.rating} count={p.review_count} sold={p.sold_count} className="text-xs" /></a>}
       </div>
 
       <div className="overflow-hidden rounded-xl bg-white">
@@ -62,8 +62,6 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
             {base > sale && <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-extrabold">Save {money(base - sale)}</span>}
           </div>
           <StockBar stock={stock} />
-          {/* TODO(production): count carts holding this product and pass the real number. */}
-          {demoSignals && <p className="flex items-center gap-1.5 text-xs text-ink-muted"><Users size={14} aria-hidden />{8 + (hash(p.id) % 60)} people have this in their cart</p>}
         </div>
       </div>
 
@@ -102,9 +100,10 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
         <Button size="lg" className="flex-1" disabled={!stock} onClick={buyNow}>Buy now</Button>
       </div>
 
+      <Link href={`/quote?item=${encodeURIComponent(p.name)}`} className="flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink">Buying a few, or need it custom? Get a quote</Link>
       <div className="space-y-3 rounded-xl bg-white p-4 text-sm">
         <p className="flex gap-3"><Truck size={20} className="shrink-0 text-success" aria-hidden /><span><b>{p.free_shipping || sale >= shippingRules.freeThreshold ? "Free shipping" : `Free shipping on orders ${money(shippingRules.freeThreshold)}+`}</b><br /><span className="text-ink-muted" suppressHydrationWarning>Arrives {deliveryWindow(new Date(), days)}</span></span></p>
-        <p className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-success" aria-hidden /><span><b>Buyer protection</b><br /><span className="text-ink-muted">Full refund if it arrives damaged, late or not as described. Free returns for 30 days.</span></span></p>
+        <p className="flex gap-3"><Store size={20} className="shrink-0 text-success" aria-hidden /><span><b>Or collect it yourself</b><br /><span className="text-ink-muted">Free. Choose collection at checkout.</span></span></p>
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-line bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] lg:hidden">

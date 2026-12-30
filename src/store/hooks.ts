@@ -38,7 +38,9 @@ export function useCartView(): CartView {
     if (choice.mode === "auto") coupon = bestCoupon(list, usable, shipping);
     if (choice.mode === "manual") {
       const picked = usable.find((c) => c.code === choice.code) ?? null;
-      couponNote = picked ? couponProblem(picked, plain.subtotal - plain.bundleDiscount) : null;
+      couponNote = !picked ? null
+        : picked.type === "shipping" && shipping === "collection" ? "Collection is already free, so keep this for a delivery."
+        : couponProblem(picked, plain.subtotal - plain.bundleDiscount);
       coupon = couponNote ? null : picked;
     }
     return { ready, lines: list, coupon, autoApplied: choice.mode === "auto" && coupon !== null, couponNote, totals: quote(list, coupon, shipping) };

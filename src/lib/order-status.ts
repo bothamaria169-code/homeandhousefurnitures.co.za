@@ -1,4 +1,4 @@
-import { shippingRules } from "./site";
+import { collectionPoint, shippingRules } from "./site";
 import type { Order, OrderStatus } from "./types";
 import { deliveryWindow } from "./utils";
 
@@ -18,4 +18,13 @@ export function currentStatus(o: Order, now = Date.now()): OrderStatus {
   const minutes = Math.floor((now - new Date(o.created_at).getTime()) / 60_000);
   return STEPS[Math.min(Math.max(minutes, 0), STEPS.length - 1)]?.status ?? "paid";
 }
-export const orderEta = (o: Order) => deliveryWindow(o.created_at, o.shipping_method === "express" ? shippingRules.expressDays : shippingRules.standardDays);
+export function stepsFor(o: Order) {
+  if (o.shipping_method !== "collection") return STEPS;
+  return STEPS.map((s) =>
+    s.status === "shipped" ? { ...s, label: "Ready", note: "Come and collect it" }
+      : s.status === "delivered" ? { ...s, label: "Collected", note: s.note } : s);
+}
+export const collectionText = collectionPoint.address
+  ? [collectionPoint.address, collectionPoint.hours].filter(Boolean).join(", ")
+  : "Address to be confirmed";
+export const orderEta = (o: Order) => o.shipping_method === "collection" ? "We'll contact you when it's ready" : deliveryWindow(o.created_at, o.shipping_method === "express" ? shippingRules.expressDays : shippingRules.standardDays);

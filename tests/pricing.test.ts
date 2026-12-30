@@ -5,6 +5,8 @@ import { buildProducts } from "../src/data/products";
 import { categories } from "../src/data/categories";
 import { provinceFromCode } from "../src/lib/address";
 import { bestCoupon, couponProblem, quote, type PriceLine } from "../src/lib/pricing";
+import { checkoutSchema } from "../src/lib/checkout-schema";
+import { quoteSchema } from "../src/lib/quote-schema";
 import { money } from "../src/lib/utils";
 import type { Coupon } from "../src/lib/types";
 
@@ -85,4 +87,23 @@ test("money is shown in rand", () => {
   assert.equal(money(269), "R269");
   assert.equal(money(6499), "R6,499");
   assert.equal(money(1234567.5), "R1,234,567.50");
+});
+
+test("collection is free and needs no address", () => {
+  assert.equal(quote([line("a", 100)], null, "collection").total, 100);
+  const who = { name: "Thandi M", phone: "0821234567", line1: "1 Main St", line2: "", city: "", state: "", zip: "", country: "ZA" as const };
+  const body = { items: [{ variantId: "x", qty: 1 }], couponCode: null, expectedTotal: 100, express: false, email: "a@b.co", address: who };
+  const ok = checkoutSchema.parse({ ...body, shippingMethod: "collection" });
+  assert.equal(ok.address?.line1, ""); // not kept
+  assert.equal(checkoutSchema.safeParse({ ...body, shippingMethod: "standard" }).success, false);
+  assert.equal(checkoutSchema.safeParse({ ...body, shippingMethod: "collection", address: { ...who, phone: "12" } }).success, false);
+});
+test("the sample catalogue claims no reviews or sales", () => {
+  assert.ok(buildProducts().every((p) => p.sold_count === 0 && p.rating === 0 && p.review_count === 0 && !p.is_best_seller));
+});
+test("quote requests need contact details, items and a delivery area", () => {
+  const q = { name: "Sipho", company: "", email: "s@b.co", phone: "0821234567", kind: "Industrial or business", items: [{ what: "Workbench", qty: 12 }], delivery: "I'll collect", area: "", notes: "", website: "" };
+  assert.ok(quoteSchema.safeParse(q).success);
+  assert.equal(quoteSchema.safeParse({ ...q, delivery: "Deliver to me" }).success, false);
+  assert.equal(quoteSchema.safeParse({ ...q, items: [{ what: "Workbench", qty: 0 }] }).success, false);
 });

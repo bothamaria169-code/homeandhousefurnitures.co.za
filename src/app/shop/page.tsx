@@ -14,7 +14,6 @@ function heading(sp: URLSearchParams): string {
   const cat = categories.find((c) => c.slug === q.category);
   if (cat) return cat.name === "Kids" || cat.name === "Office" ? `${cat.name} furniture` : cat.name;
   if (q.flash) return "Flash sale";
-  if (q.bestSeller) return "Best sellers";
   return "All deals";
 }
 export function generateMetadata({ searchParams }: Props): Metadata {
@@ -22,7 +21,7 @@ export function generateMetadata({ searchParams }: Props): Metadata {
   const cat = categories.find((c) => c.slug === sp.get("category"));
   return {
     title: heading(sp),
-    description: `Shop ${(cat?.name ?? "furniture").toLowerCase()} at 20-70% off with free shipping from R499.`,
+    description: `Shop ${(cat?.name ?? "furniture").toLowerCase()} online, with delivery or collection.`,
     alternates: { canonical: cat ? `/shop?category=${cat.slug}` : "/shop" },
   };
 }

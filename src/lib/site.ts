@@ -1,19 +1,20 @@
 /** Brand and store-wide settings. Rename the store here. */
 export const site = {
-  name: "CasaBoom",
+  name: "Home and House Furnitures",
   tagline: "Big furniture. Tiny prices.",
   description:
-    "Sofas, beds, tables, lighting and decor at 20-70% off. Flash sales every day and free shipping from R499.",
+    "Furniture for homes, offices and industrial sites. Shop online or get a free quote, then choose delivery or collection.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   supportEmail: "support@example.com", // TODO(production): your real support inbox
-  socials: [
-    // TODO(production): point these at your real profiles
-    { label: "Facebook", href: "https://www.facebook.com/" },
-    { label: "Instagram", href: "https://www.instagram.com/" },
-    { label: "TikTok", href: "https://www.tiktok.com/" },
-    { label: "Pinterest", href: "https://www.pinterest.com/" },
-  ],
-} as const;
+  /** Your real profiles, e.g. { label: "Facebook", href: "https://www.facebook.com/yourpage" }. */
+  socials: [] as { label: string; href: string }[],
+};
+
+/**
+ * Where customers collect orders. While the address is empty, the store says it
+ * is still to be confirmed, and paid orders cannot choose collection.
+ */
+export const collectionPoint = { address: "", hours: "" };
 
 export const shippingRules = {
   freeThreshold: 499,

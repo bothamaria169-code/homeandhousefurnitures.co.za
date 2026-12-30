@@ -12,7 +12,7 @@ import { useCart } from "@/store/cart";
 import { useUi } from "@/store/ui";
 import { useUser } from "@/store/user";
 
-const KEY = "casaboom-exit-offer";
+const KEY = "homeandhouse-exit-offer";
 const quiet = ["/checkout", "/cart", "/login", "/account"];
 
 /** One offer per session: when the mouse leaves the window, or after 60s on touch screens. */

@@ -10,8 +10,9 @@ import { Field, SelectField } from "@/components/ui/field";
 import { Card, EmptyState, PageTitle, Skeleton } from "@/components/ui/misc";
 import { provinceFromCode, PROVINCES } from "@/lib/address";
 import { fetchByIds } from "@/lib/api";
-import { addressSchema, emailSchema, type CheckoutBody } from "@/lib/checkout-schema";
-import { coinsFor, shippingRules } from "@/lib/site";
+import { addressSchemaFor, emailSchema, type CheckoutBody } from "@/lib/checkout-schema";
+import { collectionText } from "@/lib/order-status";
+import { coinsFor, collectionPoint, shippingRules } from "@/lib/site";
 import type { Address, Order, ShippingMethod } from "@/lib/types";
 import { cn, deliveryWindow, money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
@@ -32,6 +33,8 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
   const [address, setAddress] = useState<Address>(blank);
   const [errors, setErrors] = useState<Errors>({});
   const [problem, setProblem] = useState<string | null>(null);
+  const collect = shipping === "collection";
+  const canCollect = !live || collectionPoint.address !== "";
   const [busy, setBusy] = useState<"pay" | "express" | null>(null);
 
   useEffect(() => {
@@ -41,13 +44,14 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
     const last = u.addresses[0];
     if (last) setAddress((a) => (a.line1 ? a : last));
   }, []);
+  useEffect(() => { if (collect && !canCollect) setShipping("standard"); }, [collect, canCollect, setShipping]);
   useEffect(() => { if (cancelled) removeOrder(cancelled); }, [cancelled, removeOrder]);
 
   const validate = (): Errors => {
     const out: Errors = {};
     const e = emailSchema.safeParse(email);
     if (!e.success) out.email = e.error.issues[0]?.message ?? "Enter your email";
-    const a = addressSchema.safeParse(address);
+    const a = addressSchemaFor(shipping).safeParse(address);
     if (!a.success) for (const i of a.error.issues) { const k = i.path[0] as keyof Address; out[k] ??= i.message; }
     return out;
   };
@@ -87,7 +91,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
         setBusy(null);
         return;
       }
-      if (!express) saveAddress(address);
+      if (!express && !collect) saveAddress(address);
       addOrder(data.order);
       if (data.url) {
         window.location.assign(data.url); // On to Stripe. The cart clears once payment is confirmed.
@@ -106,8 +110,8 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
   if (!view.lines.length) return <div className="pt-6"><EmptyState icon={<ShoppingCart />} title="Nothing to check out yet" body="Add something you love and come straight back." cta="Browse deals" href="/shop" /></div>;
 
   const methods: { id: ShippingMethod; label: string; days: readonly [number, number]; price: string }[] = [
-    { id: "standard", label: "Standard", days: shippingRules.standardDays, price: view.totals.toFreeShipping === 0 ? "FREE" : money(shippingRules.standardFee) },
-    { id: "express", label: "Express", days: shippingRules.expressDays, price: money(shippingRules.expressFee) },
+    { id: "standard", label: "Standard delivery", days: shippingRules.standardDays, price: view.totals.toFreeShipping === 0 ? "FREE" : money(shippingRules.standardFee) },
+    { id: "express", label: "Express delivery", days: shippingRules.expressDays, price: money(shippingRules.expressFee) },
   ];
   const text = (k: keyof Address, label: string, autoComplete: string, extra: { wrapClass?: string; inputMode?: "tel" | "numeric"; type?: string } = {}) => (
     <Field label={label} autoComplete={autoComplete} value={address[k]} error={errors[k]} onChange={(e) => setField(k, e.target.value)} onBlur={blur(k)} {...extra} />
@@ -118,7 +122,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
       <PageTitle title="Checkout" sub="No account needed. You can make one afterwards." />
       {!live && <p className="mb-3 rounded-xl bg-accent-soft p-3 text-xs"><b>Demo store.</b> Payments are switched off, so you won&apos;t be charged and nothing will ship.</p>}
       {cancelled && <p className="mb-3 rounded-xl bg-accent-soft p-3 text-xs">Payment cancelled. You haven&apos;t been charged and your cart is still here.</p>}
-      <div className="grid gap-3 lg:grid-cols-[1fr_400px] lg:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[1fr_400px] lg:gap-6">
         <form ref={formRef} noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void place(false); }} className="min-w-0 space-y-3">
           <Card className={cn(highlightExpress && "ring-2 ring-primary")}>
             <h2 className="mb-2 flex items-center gap-1.5 text-base"><Zap size={17} aria-hidden />Express checkout</h2>
@@ -126,10 +130,24 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
             <div className="grid grid-cols-2 gap-2">{["Apple Pay", "Google Pay"].map((w) => <Button key={w} variant="dark" size="lg" disabled={busy !== null} onClick={() => void place(true)}>{busy === "express" ? "Opening…" : w}</Button>)}</div>
             <p className="mt-2 text-center text-xs text-ink-muted">or pay by card below</p>
           </Card>
+          <Card>
+            <fieldset><legend className="mb-3 font-display text-base font-bold">How would you like to get it?</legend>
+              <div className="grid grid-cols-2 gap-2">{([["standard", "Deliver to me", "To your door"], ["collection", "I'll collect", "Free"]] as const).filter(([id]) => id !== "collection" || canCollect).map(([id, label, note]) => {
+                const on = (id === "collection") === collect;
+                return (
+                  <label key={id} className={cn("flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border-2 px-3", on ? "border-primary bg-primary-soft" : "border-line")}>
+                    <input type="radio" name="fulfilment" className="h-5 w-5 shrink-0 accent-[#B34700]" checked={on} onChange={() => { setShipping(id); setErrors({}); }} />
+                    <span><b>{label}</b><span className="block text-xs text-ink-muted">{note}</span></span>
+                  </label>
+                );
+              })}</div>
+              {collect && <p className="mt-3 text-xs">Collect from: <b>{collectionText}</b>. We&apos;ll contact you when your order is ready.</p>}
+            </fieldset>
+          </Card>
           <Card><h2 className="mb-3 text-base">Contact</h2><Field label="Email" type="email" autoComplete="email" inputMode="email" value={email} error={errors.email} hint="For your receipt and tracking updates." onChange={(e) => { setEmail(e.target.value); setErrors((x) => ({ ...x, email: undefined })); }} onBlur={blur("email")} /></Card>
           <Card>
-            <h2 className="mb-3 text-base">Shipping address</h2>
-            {addresses.length > 0 && (
+            <h2 className="mb-3 text-base">{collect ? "Who is collecting?" : "Delivery address"}</h2>
+            {!collect && addresses.length > 0 && (
               <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Saved addresses">{addresses.map((a) => <button key={a.line1 + a.zip + a.name} type="button" onClick={() => { setAddress(a); setErrors({}); }} aria-pressed={address.line1 === a.line1 && address.zip === a.zip} className="min-h-11 rounded-lg border-2 border-line px-3 text-left text-xs aria-pressed:border-primary aria-pressed:bg-primary-soft"><b>{a.name}</b><br />{a.line1}, {a.city}</button>)}</div>
             )}
             {/* Browser autofill works through the autocomplete attributes, and the postal code fills in the province.
@@ -137,15 +155,17 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
             <div className="grid grid-cols-6 gap-3">
               {text("name", "Full name", "shipping name", { wrapClass: "col-span-6 sm:col-span-3" })}
               {text("phone", "Phone", "shipping tel", { wrapClass: "col-span-6 sm:col-span-3", inputMode: "tel", type: "tel" })}
+              {!collect && <>
               {text("line1", "Street address", "shipping address-line1", { wrapClass: "col-span-6 sm:col-span-4" })}
               {text("line2", "Unit, complex (optional)", "shipping address-line2", { wrapClass: "col-span-6 sm:col-span-2" })}
               {text("zip", "Postal code", "shipping postal-code", { wrapClass: "col-span-2", inputMode: "numeric" })}
               <SelectField label="Province" autoComplete="shipping address-level1" wrapClass="col-span-2" value={address.state} error={errors.state} onChange={(e) => setField("state", e.target.value)}><option value="">Choose</option>{PROVINCES.map((s) => <option key={s}>{s}</option>)}</SelectField>
               {text("city", "City", "shipping address-level2", { wrapClass: "col-span-2" })}
+              </>}
             </div>
           </Card>
-          <Card>
-            <fieldset><legend className="mb-3 font-display text-base font-bold">Shipping method</legend>
+          {!collect && <Card>
+            <fieldset><legend className="mb-3 font-display text-base font-bold">Delivery speed</legend>
               <div className="space-y-2">{methods.map((o) => (
                 <label key={o.id} className={cn("flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 px-3", shipping === o.id ? "border-primary bg-primary-soft" : "border-line")}>
                   <input type="radio" name="shipping" className="h-5 w-5 accent-[#B34700]" checked={shipping === o.id} onChange={() => setShipping(o.id)} />
@@ -154,7 +174,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
                 </label>
               ))}</div>
             </fieldset>
-          </Card>
+          </Card>}
           <Card>
             <h2 className="mb-2 text-base">Payment</h2>
             <p className="flex items-center gap-2 text-ink-muted"><Lock size={16} className="shrink-0" aria-hidden />{live ? "You'll enter your card on Stripe's secure page. We never see your card number." : "Your payment options would appear here. In this demo the order is placed without one."}</p>

@@ -13,7 +13,7 @@ export function AppBanner() {
   const [show, setShow] = useState(false);
   const [install, setInstall] = useState<InstallEvent | null>(null);
   useEffect(() => {
-    setShow(!localStorage.getItem("casaboom-app-banner") && !window.matchMedia("(display-mode: standalone)").matches);
+    setShow(!localStorage.getItem("homeandhouse-app-banner") && !window.matchMedia("(display-mode: standalone)").matches);
     const on = (e: Event) => { e.preventDefault(); setInstall(e as InstallEvent); };
     window.addEventListener("beforeinstallprompt", on);
     return () => window.removeEventListener("beforeinstallprompt", on);
@@ -25,7 +25,7 @@ export function AppBanner() {
         <Download size={16} aria-hidden />
         <p className="flex-1">Faster deals on your phone</p>
         <button type="button" className="min-h-11 rounded-full px-3 font-bold text-accent" onClick={() => install ? void install.prompt() : toast("Add the app", { description: "Open your browser menu and choose “Add to Home Screen”." })}>Download app</button>
-        <button type="button" className="-mr-3 grid h-11 w-11 place-items-center" aria-label="Dismiss app banner" onClick={() => { localStorage.setItem("casaboom-app-banner", "1"); setShow(false); }}><X size={16} /></button>
+        <button type="button" className="-mr-3 grid h-11 w-11 place-items-center" aria-label="Dismiss app banner" onClick={() => { localStorage.setItem("homeandhouse-app-banner", "1"); setShow(false); }}><X size={16} /></button>
       </div>
     </div>
   );
@@ -35,9 +35,9 @@ export function AnnouncementBar({ flashEndsAt }: { flashEndsAt: string | null })
   const [paused, setPaused] = useState(false);
   const group = (hidden: boolean) => (
     <div className="flex shrink-0 items-center" aria-hidden={hidden}>
-      <span className="px-6">🔥 FREE SHIPPING on orders {money(shippingRules.freeThreshold)}+</span>
+      <span className="px-6">🔥 FREE DELIVERY on orders {money(shippingRules.freeThreshold)}+</span>
       {flashEndsAt && <span className="flex items-center gap-1 px-6">⚡ Flash Sale ends in <Countdown endsAt={flashEndsAt} /></span>}
-      <span className="px-6">↩️ Free returns within 30 days</span>
+      <span className="px-6">🚚 We deliver, or you collect. Your choice</span>
       <span className="px-6">🎁 Spin daily to win up to R200 off</span>
     </div>
   );

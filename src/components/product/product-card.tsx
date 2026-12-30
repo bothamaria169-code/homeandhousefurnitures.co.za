@@ -38,7 +38,7 @@ export const ProductCard = memo(function ProductCard({ product: p, flash, priori
           {/* The ::after makes the whole card clickable; buttons sit above it. */}
           <Link href={`/product/${p.slug}`} className="after:absolute after:inset-0 after:content-['']">{p.name}</Link>
         </h3>
-        <Rating value={p.rating} sold={p.sold_count} />
+        {(p.rating > 0 || p.sold_count > 0) && <Rating value={p.rating} sold={p.sold_count} />}
         <div className="mt-auto flex items-end justify-between gap-1">
           <Price sale={p.sale_price} base={p.base_price} className="min-w-0 pb-1" />
           <button type="button" disabled={soldOut} onClick={() => addToCart(p)} aria-label={`Quick add ${p.name} to cart`}

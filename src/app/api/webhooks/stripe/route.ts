@@ -37,6 +37,9 @@ export async function POST(req: Request) {
         p_address: ship ? {
           name: ship.name, phone: s.customer_details?.phone ?? "", line1: ship.address.line1 ?? "", line2: ship.address.line2 ?? "",
           city: ship.address.city ?? "", state: ship.address.state ?? "", zip: ship.address.postal_code ?? "", country: "ZA",
+        } : s.customer_details ? {
+          // Express collection order: just who is coming. Ignored when the order already has details.
+          name: s.customer_details.name ?? "", phone: s.customer_details.phone ?? "", line1: "", line2: "", city: "", state: "", zip: "", country: "ZA",
         } : null,
       });
       if (error) {

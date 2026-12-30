@@ -60,6 +60,7 @@ export async function priceOrder(items: CheckoutItem[], couponCode: string | nul
     const base = quote(lines, null, method);
     const problem = couponProblem(coupon, base.subtotal - base.bundleDiscount);
     if (problem) throw new CheckoutError(problem);
+    if (coupon.type === "shipping" && method === "collection") throw new CheckoutError("Collection is already free. Remove the free delivery coupon to continue.");
   }
   const totals: Quote = quote(lines, coupon, method);
   return { orderItems, totals, coupon };
@@ -68,5 +69,5 @@ export async function priceOrder(items: CheckoutItem[], couponCode: string | nul
 const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export function newOrderNumber(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(10));
-  return `CB-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
+  return `HH-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
 }

@@ -1,14 +1,14 @@
-import { Headset, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { Headset, RotateCcw, Store, Truck } from "lucide-react";
 import Link from "next/link";
 import { shippingRules, site } from "@/lib/site";
 import { money } from "@/lib/utils";
 
 export function TrustStrip() {
   const items = [
-    { icon: Truck, title: "Free shipping", body: `On orders ${money(shippingRules.freeThreshold)}+` },
-    { icon: ShieldCheck, title: "Buyer protection", body: "Refund if it's not right" },
-    { icon: RotateCcw, title: "Free returns", body: "Within 30 days" },
-    { icon: Headset, title: "24/7 support", body: "Real people, any time" },
+    { icon: Truck, title: "Free delivery", body: `On orders ${money(shippingRules.freeThreshold)}+` },
+    { icon: Store, title: "Or collect it", body: "Free, you choose at checkout" },
+    { icon: RotateCcw, title: "Returns", body: "See our returns policy" },
+    { icon: Headset, title: "Need help?", body: "Send us a message" },
   ];
   return (
     <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
@@ -23,9 +23,9 @@ export function TrustStrip() {
 }
 
 const groups: { title: string; links: [string, string][] }[] = [
-  { title: "Deals", links: [["Flash sale", "/shop?flash=1"], ["Best sellers", "/shop?best=1"], ["Biggest discounts", "/shop?sort=discount"], ["Under R1,000", "/shop?max=1000"]] },
+  { title: "Deals", links: [["Flash sale", "/shop?flash=1"], ["New in", "/shop?sort=new"], ["Biggest discounts", "/shop?sort=discount"], ["Under R1,000", "/shop?max=1000"]] },
   { title: "Rewards", links: [["Coupon center", "/coupons"], ["Invite friends", "/referral"], ["Wishlist", "/wishlist"], ["Recently viewed", "/recently-viewed"]] },
-  { title: "Help", links: [["Track an order", "/track"], ["Contact support", "/support"], ["Returns", "/returns"], ["Your account", "/account"]] },
+  { title: "Help", links: [["Get a quote", "/quote"], ["Track an order", "/track"], ["Contact support", "/support"], ["Returns", "/returns"], ["Your account", "/account"]] },
   { title: "Company", links: [["About us", "/about"], ["Terms", "/terms"], ["Privacy", "/privacy"]] },
 ];
 export function Footer() {
@@ -41,8 +41,7 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-5 text-xs">
-          <ul className="flex flex-wrap gap-x-4">{site.socials.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center hover:underline">{s.label}</a></li>)}</ul>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Accepted payments">{["Visa", "Mastercard", "Amex", "Apple Pay", "Google Pay"].map((p) => <li key={p} className="rounded bg-white px-2 py-1 text-2xs font-bold text-ink">{p}</li>)}</ul>
+          {site.socials.length > 0 && <ul className="flex flex-wrap gap-x-4">{site.socials.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center hover:underline">{s.label}</a></li>)}</ul>}
         </div>
         <p className="mt-4 text-xs text-white/70">© {new Date().getFullYear()} {site.name}. {site.tagline}</p>
       </div>

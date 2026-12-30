@@ -4,7 +4,6 @@ export const sortOptions: { value: SortKey; label: string }[] = [
   { value: "best", label: "Best match" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
-  { value: "sold", label: "Most sold" },
   { value: "discount", label: "Biggest discount" },
   { value: "new", label: "Newest" },
 ];

@@ -77,8 +77,9 @@ export interface Coupon {
   source: CouponSource;
 }
 
-export type ShippingMethod = "standard" | "express";
+export type ShippingMethod = "standard" | "express" | "collection";
 
+/** For collection orders only the name and phone are filled in. */
 export interface Address {
   name: string;
   phone: string;
@@ -121,7 +122,7 @@ export interface Order {
   shipping_address: Address | null;
   created_at: string;
   items: OrderItem[];
-  /** True when no real payment was taken (Stripe not configured). */
+  /** True when no real payment was taken (payments not configured). */
   demo: boolean;
 }
 

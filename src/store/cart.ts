@@ -92,6 +92,6 @@ export const useCart = create<CartState>()(
       setShipping: (shipping) => set({ shipping }),
       clear: () => set({ lines: [], coupon: { mode: "auto" }, shipping: "standard" }),
     }),
-    { name: "casaboom-cart", version: 1, partialize: ({ lines, coupon, shipping }) => ({ lines, coupon, shipping }) },
+    { name: "homeandhouse-cart", version: 1, partialize: ({ lines, coupon, shipping }) => ({ lines, coupon, shipping }) },
   ),
 );

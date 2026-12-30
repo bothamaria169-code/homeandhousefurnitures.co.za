@@ -55,7 +55,6 @@ export function ShopView({ initial, search }: { initial: ProductPage; search: st
       <button type="button" aria-pressed={q.flash} className={chip(Boolean(q.flash))} onClick={() => set({ flash: q.flash ? null : "1" })}>⚡ Flash sale</button>
     </>
   );
-  const ratings = [4.5, 4.7].map((r) => <button key={r} type="button" aria-pressed={q.rating === r} className={chip(q.rating === r)} onClick={() => set({ rating: q.rating === r ? null : String(r) })}>{r}★ and up</button>);
   const prices = priceBands.map(([label, min, max]) => {
     const on = sp.get("min") === min && sp.get("max") === max;
     return <button key={label} type="button" aria-pressed={on} className={chip(on)} onClick={() => set(on ? { min: null, max: null } : { min, max })}>{label}</button>;
@@ -69,7 +68,7 @@ export function ShopView({ initial, search }: { initial: ProductPage; search: st
           {categories.map((c) => <button key={c.id} type="button" aria-pressed={q.category === c.slug} className={chip(q.category === c.slug)} onClick={() => set({ category: q.category === c.slug ? null : c.slug })}>{c.name}</button>)}
         </div>
         <div className="mt-2 hidden flex-wrap items-center gap-1.5 lg:flex">
-          {prices}{priceForm}<span className="mx-1 h-5 w-px bg-line" />{ratings}{toggles}
+          {prices}{priceForm}<span className="mx-1 h-5 w-px bg-line" />{toggles}
           <label className="ml-auto flex items-center gap-2 text-xs font-semibold">Sort
             <select value={q.sort ?? "best"} onChange={(e) => set({ sort: e.target.value === "best" ? null : e.target.value })} className="h-9 rounded-full border border-[#8A8A8A] bg-white px-3">{sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
           </label>
@@ -95,7 +94,6 @@ export function ShopView({ initial, search }: { initial: ProductPage; search: st
       <Sheet side="bottom" open={sheet === "filter"} onClose={() => setSheet(null)} title="Filter">
         <div className="space-y-5 overflow-y-auto p-4 [&_h3]:mb-2 [&_h3]:text-sm">
           <div><h3>Price</h3><div className="mb-3 flex flex-wrap gap-2">{prices}</div>{priceForm}</div>
-          <div><h3>Rating</h3><div className="flex gap-2">{ratings}</div></div>
           <div><h3>Offers</h3><div className="flex gap-2">{toggles}</div></div>
         </div>
         <div className="flex gap-2 border-t border-line p-4"><Button variant="outline" className="flex-1" onClick={() => set(Object.fromEntries(filterKeys.map((k) => [k, null])))}>Clear</Button><Button className="flex-[2]" onClick={() => setSheet(null)}>Show {initial.total} deals</Button></div>
