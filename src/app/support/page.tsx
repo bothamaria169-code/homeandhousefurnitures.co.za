@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SupportForm } from "@/components/account/support-form";
+import { Accordion } from "@/components/ui/accordion";
+import { Card, PageTitle } from "@/components/ui/misc";
+import { shippingRules as s } from "@/lib/site";
+export const metadata: Metadata = { title: "Help and support", description: "Answers on delivery, returns, coupons and orders, or send us a message." };
+const faqs = [
+  { title: "Where is my order?", content: <p>Use the <Link href="/track" className="underline">tracking page</Link> with your order number and email, or open Orders in your account.</p> },
+  { title: "How much is shipping?", content: <p>Standard shipping is free on orders over ${s.freeThreshold}, and ${s.standardFee} below that. Express is ${s.expressFee} and takes {s.expressDays.join(" to ")} days.</p> },
+  { title: "Can I return something?", content: <p>Yes, free within 30 days. See the <Link href="/returns" className="underline">returns policy</Link>.</p> },
+  { title: "Why didn't my coupon work?", content: <p>Most coupons have a minimum spend and an end date, and each can be used once. Your cart shows how much more you need to spend.</p> },
+  { title: "Can I combine coupons?", content: <p>One coupon per order. It does stack with sale prices and bundle discounts, and we pick your best one automatically.</p> },
+  { title: "What happens when a flash sale ends?", content: <p>The price goes back up when the timer hits zero. If that happens while you&apos;re checking out, we show you the new total before you pay.</p> },
+  { title: "Something arrived damaged", content: <p>Sorry about that! Send us a photo with the form and we&apos;ll replace it or refund you.</p> },
+];
+export default function Page() { return <><PageTitle title="How can we help?" /><div className="grid gap-3 lg:grid-cols-2 lg:gap-6"><Card className="py-1"><h2 className="pt-3 text-lg">Quick answers</h2><Accordion items={faqs} /></Card><SupportForm /></div></>; }

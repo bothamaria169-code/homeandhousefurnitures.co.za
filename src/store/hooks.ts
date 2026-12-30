@@ -1,0 +1,46 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { bestCoupon, couponProblem, quote, type Quote } from "@/lib/pricing";
+import type { Coupon } from "@/lib/types";
+import { useCart, type CartLine } from "./cart";
+import { usableCoupons, useUser } from "./user";
+
+/** False during SSR and the first client render, so persisted data never mismatches the HTML. */
+export function useHydrated(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready;
+}
+
+export interface CartView {
+  ready: boolean;
+  lines: CartLine[];
+  coupon: Coupon | null;
+  /** True when the coupon was picked for the shopper. */
+  autoApplied: boolean;
+  /** Set when a hand-picked coupon does not qualify yet. */
+  couponNote: string | null;
+  totals: Quote;
+}
+
+export function useCartView(): CartView {
+  const ready = useHydrated();
+  const { lines, coupon: choice, shipping } = useCart();
+  const coupons = useUser((s) => s.coupons);
+  const usedCodes = useUser((s) => s.usedCodes);
+
+  return useMemo(() => {
+    const list = ready ? lines : [];
+    const usable = usableCoupons({ coupons, usedCodes });
+    const plain = quote(list, null, shipping);
+    let coupon: Coupon | null = null;
+    let couponNote: string | null = null;
+    if (choice.mode === "auto") coupon = bestCoupon(list, usable, shipping);
+    if (choice.mode === "manual") {
+      const picked = usable.find((c) => c.code === choice.code) ?? null;
+      couponNote = picked ? couponProblem(picked, plain.subtotal - plain.bundleDiscount) : null;
+      coupon = couponNote ? null : picked;
+    }
+    return { ready, lines: list, coupon, autoApplied: choice.mode === "auto" && coupon !== null, couponNote, totals: quote(list, coupon, shipping) };
+  }, [ready, lines, choice, shipping, coupons, usedCodes]);
+}

@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-surface text-ink font-sans text-sm antialiased; }
+  h1, h2, h3 { @apply font-display font-bold; text-wrap: balance; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-ink; }
+  button, a, input, select { touch-action: manipulation; }
+}
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .shimmer { @apply animate-shimmer; background: linear-gradient(90deg, #ececec 25%, #f7f7f7 50%, #ececec 75%); background-size: 200% 100%; }
+  .price { @apply font-display font-extrabold tabular-nums tracking-tight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

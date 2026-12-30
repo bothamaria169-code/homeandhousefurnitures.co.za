@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { buildCoupons } from "../src/data/coupons";
+import { buildProducts } from "../src/data/products";
+import { categories } from "../src/data/categories";
+import { stateFromZip } from "../src/lib/address";
+import { bestCoupon, couponProblem, quote, type PriceLine } from "../src/lib/pricing";
+import type { Coupon } from "../src/lib/types";
+
+const line = (productId: string, unitPrice: number, qty = 1, extra: Partial<PriceLine> = {}): PriceLine => ({ productId, unitPrice, qty, freeShipping: false, ...extra });
+const coupon = (c: Partial<Coupon>): Coupon => ({ id: "x", code: "X", label: "", type: "fixed", value: 0, min_spend: 0, expires_at: "2999-01-01", usage_limit: null, source: "public", ...c });
+
+test("empty cart costs nothing", () => assert.equal(quote([], null, "express").total, 0));
+
+test("shipping is charged below $29 and free from $29", () => {
+  assert.equal(quote([line("a", 28.99)], null, "standard").total, 34.98);
+  assert.equal(quote([line("a", 28.99)], null, "standard").toFreeShipping, 0.01);
+  assert.equal(quote([line("a", 29)], null, "standard").shipping, 0);
+  assert.equal(quote([line("a", 5, 1, { freeShipping: true })], null, "standard").shipping, 0);
+  assert.equal(quote([line("a", 500)], null, "express").shipping, 14.99);
+});
+
+test("fixed coupons never push a total below zero", () => {
+  const q = quote([line("a", 30)], coupon({ value: 100 }), "standard");
+  assert.equal(q.couponDiscount, 30);
+  assert.equal(q.total, 0);
+});
+
+test("percent coupons round to the cent and apply after the bundle discount", () => {
+  const b = { id: "a", productIds: ["a", "b"] };
+  const q = quote([line("a", 100, 1, { bundle: b }), line("b", 50, 1, { bundle: b })], coupon({ type: "percent", value: 15 }), "standard");
+  assert.equal(q.bundleDiscount, 15);
+  assert.equal(q.couponDiscount, 20.25);
+  assert.equal(q.total, 114.75);
+});
+
+test("bundle discount needs every piece, and covers complete sets only", () => {
+  const b = { id: "a", productIds: ["a", "b"] };
+  assert.equal(quote([line("a", 100, 1, { bundle: b })], null, "standard").bundleDiscount, 0);
+  assert.equal(quote([line("a", 100, 3, { bundle: b }), line("b", 50, 2, { bundle: b })], null, "standard").bundleDiscount, 30);
+});
+
+test("coupons respect minimum spend and expiry", () => {
+  assert.match(couponProblem(coupon({ min_spend: 50 }), 40) ?? "", /\$10\.00 more/);
+  assert.match(couponProblem(coupon({ expires_at: "2020-01-01" }), 40) ?? "", /expired/);
+  assert.equal(quote([line("a", 40)], coupon({ value: 5, min_spend: 50 }), "standard").discount, 0);
+});
+
+test("best coupon picks the biggest saving, or nothing", () => {
+  const list = [coupon({ code: "A", value: 5 }), coupon({ code: "B", type: "percent", value: 10 }), coupon({ code: "C", value: 90, min_spend: 999 })];
+  assert.equal(bestCoupon([line("a", 100)], list, "standard")?.code, "B");
+  assert.equal(bestCoupon([line("a", 40)], list, "standard")?.code, "A");
+  assert.equal(bestCoupon([], list, "standard"), null);
+});
+
+test("catalogue: 40+ products, 10 categories, sane prices, discounts and stock", () => {
+  const products = buildProducts();
+  assert.ok(products.length >= 40);
+  assert.equal(categories.length, 10);
+  for (const c of categories) assert.ok(products.some((p) => p.category_id === c.id), c.name);
+  assert.equal(new Set(products.map((p) => p.slug)).size, products.length);
+  assert.equal(new Set(products.flatMap((p) => p.variants.map((v) => v.sku))).size, products.flatMap((p) => p.variants).length);
+  for (const p of products) {
+    assert.ok(p.sale_price >= 15 && p.sale_price <= 600, `${p.name} price`);
+    assert.ok(p.discount_pct >= 20 && p.discount_pct <= 70, `${p.name} discount ${p.discount_pct}`);
+    assert.equal(p.variants.reduce((s, v) => s + v.stock, 0), p.stock, `${p.name} stock`);
+    if (p.is_flash_sale) assert.ok(new Date(p.flash_ends_at ?? 0) > new Date());
+  }
+});
+
+test("coupon codes are unique and unexpired", () => {
+  const cs = buildCoupons();
+  assert.equal(new Set(cs.map((c) => c.code)).size, cs.length);
+  for (const c of cs) assert.ok(new Date(c.expires_at) > new Date());
+});
+
+test("ZIP fills in the state", () => {
+  assert.equal(stateFromZip("10001"), "NY");
+  assert.equal(stateFromZip("94103"), "CA");
+  assert.equal(stateFromZip("abc"), null);
+});
