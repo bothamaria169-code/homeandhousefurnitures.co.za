@@ -36,7 +36,7 @@ export async function POST(req: Request) {
         // Only express orders have an address collected by Stripe.
         p_address: ship ? {
           name: ship.name, phone: s.customer_details?.phone ?? "", line1: ship.address.line1 ?? "", line2: ship.address.line2 ?? "",
-          city: ship.address.city ?? "", state: ship.address.state ?? "", zip: ship.address.postal_code ?? "", country: "US",
+          city: ship.address.city ?? "", state: ship.address.state ?? "", zip: ship.address.postal_code ?? "", country: "ZA",
         } : null,
       });
       if (error) {

@@ -22,7 +22,7 @@ export function generateMetadata({ searchParams }: Props): Metadata {
   const cat = categories.find((c) => c.slug === sp.get("category"));
   return {
     title: heading(sp),
-    description: `Shop ${(cat?.name ?? "furniture").toLowerCase()} at 20-70% off with free shipping from $29.`,
+    description: `Shop ${(cat?.name ?? "furniture").toLowerCase()} at 20-70% off with free shipping from R499.`,
     alternates: { canonical: cat ? `/shop?category=${cat.slug}` : "/shop" },
   };
 }

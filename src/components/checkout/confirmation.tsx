@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/misc";
 import { getJson } from "@/lib/api";
 import { share } from "@/lib/share";
-import { site } from "@/lib/site";
+import { coinsFor, site } from "@/lib/site";
 import { useCart } from "@/store/cart";
 import { useHydrated } from "@/store/hooks";
 import { useUser } from "@/store/user";
@@ -28,7 +28,7 @@ export function OrderConfirmation({ orderNumber, sessionId }: { orderNumber: str
         if (!r.paid) return setError("Your payment is still processing. We'll email you as soon as it clears.");
         if (o?.status === "pending") {
           s.addOrder({ ...o, status: "paid", email: o.email || (r.email ?? "") }); // Also marks the coupon as used.
-          s.addCoins(Math.floor(o.total));
+          s.addCoins(coinsFor(o.total));
         }
         useCart.getState().clear();
       })
@@ -44,7 +44,7 @@ export function OrderConfirmation({ orderNumber, sessionId }: { orderNumber: str
     <div className="mx-auto max-w-2xl space-y-4 pt-6">
       <div className="text-center"><CircleCheck size={56} className="mx-auto text-success" aria-hidden /><h1 className="mt-2 text-2xl lg:text-3xl">Order confirmed!</h1>
         <p className="mt-1 text-ink-muted">{order.demo ? "This is a demo order: no payment was taken and nothing will ship." : `Thanks! We'll send updates to ${order.email}.`}</p>
-        <p className="mt-2 font-semibold text-success">You earned {Math.floor(order.total)} coins</p></div>
+        <p className="mt-2 font-semibold text-success">You earned {coinsFor(order.total)} coins</p></div>
       <OrderCard order={order} />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent p-4"><div><h2 className="text-base">Share your haul</h2><p className="text-xs">Show your friends what you scored.</p></div>
         <Button variant="dark" onClick={() => void share(`My ${site.name} haul`, `I just saved big on ${order.items[0]?.name ?? "furniture"} at ${site.name}!`, `${window.location.origin}/product/${order.items[0]?.slug ?? ""}`)}><Share2 size={16} aria-hidden />Share</Button></div>

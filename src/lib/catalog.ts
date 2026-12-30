@@ -109,7 +109,7 @@ export async function getBundle(product: Product): Promise<Product[]> {
   const extras = pairs[categorySlug(product.category_id)].map(
     (cat) =>
       all
-        .filter((p) => p.id !== product.id && categorySlug(p.category_id) === cat && p.base_price < 250)
+        .filter((p) => p.id !== product.id && categorySlug(p.category_id) === cat && p.base_price < 4500)
         .sort((a, b) => b.sold_count - a.sold_count || a.id.localeCompare(b.id))[0],
   );
   const items = [product, ...extras.filter((p): p is Product => Boolean(p))];

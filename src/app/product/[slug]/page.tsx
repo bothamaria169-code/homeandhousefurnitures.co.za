@@ -12,6 +12,7 @@ import { categories, categorySlug } from "@/data/categories";
 import { getAllProducts, getBundle, getProduct, getPublicCoupons, getRelated, getReviews } from "@/lib/catalog";
 import { hasSupabase } from "@/lib/env";
 import { shippingRules, site, WELCOME_CODE } from "@/lib/site";
+import { money } from "@/lib/utils";
 
 export const revalidate = 60;
 type Props = { params: { slug: string } };
@@ -34,7 +35,7 @@ export default async function ProductPage({ params }: Props) {
   const category = categories.find((c) => c.slug === slug);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description, image: p.images, sku: p.id,
-    offers: { "@type": "Offer", price: p.sale_price, priceCurrency: "USD", url: `${site.url}/product/${p.slug}`, availability: `https://schema.org/${p.stock > 0 ? "InStock" : "OutOfStock"}` },
+    offers: { "@type": "Offer", price: p.sale_price, priceCurrency: "ZAR", url: `${site.url}/product/${p.slug}`, availability: `https://schema.org/${p.stock > 0 ? "InStock" : "OutOfStock"}` },
     // Never hand sample ratings to search engines.
     ...(hasSupabase && p.review_count > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.review_count } } : {}),
   };
@@ -56,7 +57,7 @@ export default async function ProductPage({ params }: Props) {
           { title: "Specs", content: <dl className="grid max-w-lg grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">{Object.entries(p.specs).map(([k, v]) => <div key={k} className="contents"><dt className="font-semibold text-ink">{k}</dt><dd>{v}</dd></div>)}</dl> },
           { title: "Dimensions", content: <p>{p.dimensions}</p> },
           { title: "Care", content: <p>{p.care}</p> },
-          { title: "Shipping and returns", content: <p>Standard delivery takes {shippingRules.standardDays.join(" to ")} days and is free on orders over ${shippingRules.freeThreshold}. Express takes {shippingRules.expressDays.join(" to ")} days for ${shippingRules.expressFee}. Return it free within 30 days. <Link href="/returns" className="underline">Read the returns policy</Link>.</p> },
+          { title: "Shipping and returns", content: <p>Standard delivery takes {shippingRules.standardDays.join(" to ")} days and is free on orders over {money(shippingRules.freeThreshold)}. Express takes {shippingRules.expressDays.join(" to ")} days for {money(shippingRules.expressFee)}. Return it free within 30 days. <Link href="/returns" className="underline">Read the returns policy</Link>.</p> },
         ]} />
       </section>
       <Reviews product={p} reviews={reviews} category={slug} />

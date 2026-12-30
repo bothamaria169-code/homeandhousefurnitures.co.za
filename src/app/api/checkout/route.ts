@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     const discounts: Stripe.Checkout.SessionCreateParams.Discount[] = [];
     if (totals.discount > 0) {
       const c = await stripe.coupons.create({
-        amount_off: cents(totals.discount), currency: "usd", duration: "once", max_redemptions: 1,
+        amount_off: cents(totals.discount), currency: "zar", duration: "once", max_redemptions: 1,
         name: coupon ? `Savings (${coupon.code})` : "Bundle savings",
       });
       discounts.push({ coupon: c.id });
@@ -80,12 +80,12 @@ export async function POST(req: Request) {
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = order.items.map((i) => ({
       quantity: i.qty,
       price_data: {
-        currency: "usd", unit_amount: cents(i.unit_price),
+        currency: "zar", unit_amount: cents(i.unit_price),
         product_data: { name: i.name, description: i.variant_label, images: i.image ? [`${i.image}?w=400`] : [] },
       },
     }));
     if (totals.shipping > 0) {
-      lineItems.push({ quantity: 1, price_data: { currency: "usd", unit_amount: cents(totals.shipping), product_data: { name: body.shippingMethod === "express" ? "Express shipping" : "Standard shipping" } } });
+      lineItems.push({ quantity: 1, price_data: { currency: "zar", unit_amount: cents(totals.shipping), product_data: { name: body.shippingMethod === "express" ? "Express shipping" : "Standard shipping" } } });
     }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
       ...(discounts.length ? { discounts } : {}),
       ...(body.email ? { customer_email: body.email } : {}),
       ...(body.address ? {} : {
-        shipping_address_collection: { allowed_countries: ["US" as const] },
+        shipping_address_collection: { allowed_countries: ["ZA" as const] },
         phone_number_collection: { enabled: true },
       }),
       client_reference_id: order.id,

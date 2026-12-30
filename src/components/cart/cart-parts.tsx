@@ -135,7 +135,7 @@ export function Upsells() {
   useEffect(() => {
     const ctl = new AbortController();
     // A suggestion strip is optional, so a failed request just hides it.
-    fetchProducts("max=60&sort=sold&limit=14", ctl.signal).then((d) => setItems(d.items)).catch(() => undefined);
+    fetchProducts("max=1100&sort=sold&limit=14", ctl.signal).then((d) => setItems(d.items)).catch(() => undefined);
     return () => ctl.abort();
   }, []);
   const show = items.filter((p) => p.stock > 0 && !inCart.some((l) => l.productId === p.id)).slice(0, 8);

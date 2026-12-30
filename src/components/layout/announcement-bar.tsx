@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Countdown } from "@/components/product/bits";
 import { shippingRules } from "@/lib/site";
+import { money } from "@/lib/utils";
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
 
@@ -34,10 +35,10 @@ export function AnnouncementBar({ flashEndsAt }: { flashEndsAt: string | null })
   const [paused, setPaused] = useState(false);
   const group = (hidden: boolean) => (
     <div className="flex shrink-0 items-center" aria-hidden={hidden}>
-      <span className="px-6">🔥 FREE SHIPPING on orders ${shippingRules.freeThreshold}+</span>
+      <span className="px-6">🔥 FREE SHIPPING on orders {money(shippingRules.freeThreshold)}+</span>
       {flashEndsAt && <span className="flex items-center gap-1 px-6">⚡ Flash Sale ends in <Countdown endsAt={flashEndsAt} /></span>}
       <span className="px-6">↩️ Free returns within 30 days</span>
-      <span className="px-6">🎁 Spin daily to win up to $10 off</span>
+      <span className="px-6">🎁 Spin daily to win up to R200 off</span>
     </div>
   );
   return (

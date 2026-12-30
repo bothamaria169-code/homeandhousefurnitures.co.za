@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { MAX_QTY } from "./site";
-import { US_STATES } from "./address";
+import { PROVINCES } from "./address";
 
 /** Shared by the checkout form (inline errors) and the API (enforcement). */
 export const addressSchema = z.object({
@@ -9,9 +9,9 @@ export const addressSchema = z.object({
   line1: z.string().trim().min(4, "Enter your street address").max(120),
   line2: z.string().trim().max(120),
   city: z.string().trim().min(2, "Enter your city").max(80),
-  state: z.string().refine((v) => US_STATES.includes(v), "Choose a state"),
-  zip: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Enter a 5-digit ZIP code"),
-  country: z.literal("US"),
+  state: z.string().refine((v) => PROVINCES.includes(v), "Choose a province"),
+  zip: z.string().trim().regex(/^\d{4}$/, "Enter a 4-digit postal code"),
+  country: z.literal("ZA"),
 });
 export const emailSchema = z.string().trim().email("Enter a valid email, like name@example.com").max(200);
 

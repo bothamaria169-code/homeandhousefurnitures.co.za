@@ -4,10 +4,11 @@ import { SupportForm } from "@/components/account/support-form";
 import { Accordion } from "@/components/ui/accordion";
 import { Card, PageTitle } from "@/components/ui/misc";
 import { shippingRules as s } from "@/lib/site";
+import { money } from "@/lib/utils";
 export const metadata: Metadata = { title: "Help and support", description: "Answers on delivery, returns, coupons and orders, or send us a message." };
 const faqs = [
   { title: "Where is my order?", content: <p>Use the <Link href="/track" className="underline">tracking page</Link> with your order number and email, or open Orders in your account.</p> },
-  { title: "How much is shipping?", content: <p>Standard shipping is free on orders over ${s.freeThreshold}, and ${s.standardFee} below that. Express is ${s.expressFee} and takes {s.expressDays.join(" to ")} days.</p> },
+  { title: "How much is shipping?", content: <p>Standard shipping is free on orders over {money(s.freeThreshold)}, and {money(s.standardFee)} below that. Express is {money(s.expressFee)} and takes {s.expressDays.join(" to ")} days.</p> },
   { title: "Can I return something?", content: <p>Yes, free within 30 days. See the <Link href="/returns" className="underline">returns policy</Link>.</p> },
   { title: "Why didn't my coupon work?", content: <p>Most coupons have a minimum spend and an end date, and each can be used once. Your cart shows how much more you need to spend.</p> },
   { title: "Can I combine coupons?", content: <p>One coupon per order. It does stack with sale prices and bundle discounts, and we pick your best one automatically.</p> },

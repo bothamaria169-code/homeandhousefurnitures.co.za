@@ -85,9 +85,11 @@ export interface Address {
   line1: string;
   line2: string;
   city: string;
+  /** Province. */
   state: string;
+  /** Postal code. */
   zip: string;
-  country: "US";
+  country: "ZA";
 }
 
 export type OrderStatus = "pending" | "paid" | "packed" | "shipped" | "delivered" | "cancelled";

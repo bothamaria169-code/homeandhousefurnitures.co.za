@@ -3,8 +3,11 @@ import { twMerge } from "tailwind-merge";
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-export const money = (n: number) => usd.format(n);
+/** 6499 -> "R6,499", 584.1 -> "R584.10". Written by hand because browsers and Node format en-ZA differently. */
+export function money(n: number): string {
+  const [whole = "0", cents = "00"] = Math.abs(n).toFixed(2).split(".");
+  return `${n < 0 ? "-" : ""}R${whole.replace(/\B(?=(\d{3})+$)/g, ",")}${cents === "00" ? "" : `.${cents}`}`;
+}
 
 /** 2300 -> "2.3K" */
 export function compact(n: number): string {

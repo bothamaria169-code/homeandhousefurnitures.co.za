@@ -6,7 +6,7 @@ import { money, shortDate } from "@/lib/utils";
 import { useHydrated } from "@/store/hooks";
 import { useUser } from "@/store/user";
 
-const face = (c: Coupon) => (c.type === "shipping" ? "FREE" : c.type === "percent" ? `${c.value}%` : `$${c.value}`);
+const face = (c: Coupon) => (c.type === "shipping" ? "FREE" : c.type === "percent" ? `${c.value}%` : `R${c.value}`);
 
 export function CouponCard({ coupon: c }: { coupon: Coupon }) {
   const ready = useHydrated();

@@ -17,7 +17,7 @@ export default async function HomePage() {
     getAllProducts(),
     queryProducts({ flash: true, sort: "discount", limit: 16 }),
     queryProducts({ sort: "best", limit: 12 }),
-    queryProducts({ max: 50, sort: "sold", limit: 12 }),
+    queryProducts({ max: 1000, sort: "sold", limit: 12 }),
   ]);
   const ending = flash.items.map((p) => p.flash_ends_at).filter((d): d is string => Boolean(d)).sort();
   const sold = all.reduce((s, p) => s + p.sold_count, 0);
@@ -30,7 +30,7 @@ export default async function HomePage() {
     { title: `Sofas up to ${max(inCat("sofas"))}% off`, sub: "Big comfort, tiny prices. Free shipping.", cta: "Shop sofas", href: "/shop?category=sofas", image: pic("sofas"), category: "sofas", bg: "bg-primary", endsAt: sofaSale },
     { title: `Work from home, up to ${max(inCat("office"))}% off`, sub: "Desks, chairs and clever extras.", cta: "Upgrade my desk", href: "/shop?category=office", image: pic("office"), category: "office", bg: "bg-accent", endsAt: null },
     { title: `Sleep better, save up to ${max(inCat("beds"))}%`, sub: "Frames from twin to king.", cta: "Shop beds", href: "/shop?category=beds", image: pic("beds"), category: "beds", bg: "bg-[#FFB37A]", endsAt: null },
-    { title: "Little finds under $50", sub: "Lamps, prints and vases that change a room.", cta: "Shop under $50", href: "/shop?max=50", image: pic("lighting"), category: "lighting", bg: "bg-[#FFE3CF]", endsAt: null },
+    { title: "Little finds under R1,000", sub: "Lamps, prints and vases that change a room.", cta: "Shop under R1,000", href: "/shop?max=1000", image: pic("lighting"), category: "lighting", bg: "bg-[#FFE3CF]", endsAt: null },
   ];
 
   return (
@@ -42,7 +42,7 @@ export default async function HomePage() {
       </ProductRail>
       <GameStrip />
       <TrustStrip />
-      <ProductRail title="People also bought" products={pairs.items} href="/shop?max=50" />
+      <ProductRail title="People also bought" products={pairs.items} href="/shop?max=1000" />
       <RecentRail />
       <section aria-label="Best sellers">
         <SectionHead title="🔥 Best Sellers" href="/shop?sort=sold">{sold > 0 && <span className="text-xs text-ink-muted">{compact(sold)}+ items sold</span>}</SectionHead>

@@ -12,11 +12,11 @@ import { useUser } from "@/store/user";
 type Prize = { label: string; win: string } & ({ code: string } | { coins: number });
 /** Eight equal slices, eight equal chances: what the wheel shows is what it does. */
 const prizes: Prize[] = [
-  { label: "$10", win: "a $10 coupon", code: "SPIN10" },
+  { label: "R200", win: "a R200 coupon", code: "SPIN200" },
   { label: "20 coins", win: "20 coins", coins: 20 },
   { label: "15%", win: "15% off", code: "SPIN15" },
   { label: "50 coins", win: "50 coins", coins: 50 },
-  { label: "$3", win: "a $3 coupon", code: "SPIN3" },
+  { label: "R50", win: "a R50 coupon", code: "SPIN50" },
   { label: "100 coins", win: "100 coins", coins: 100 },
   { label: "Free ship", win: "free shipping", code: "SPINSHIP" },
   { label: "30 coins", win: "30 coins", coins: 30 },

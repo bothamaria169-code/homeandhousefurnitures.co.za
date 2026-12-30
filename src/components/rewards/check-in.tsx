@@ -25,7 +25,7 @@ export default function CheckInModal() {
     if (r.day === 7) {
       try {
         collect(await lookupCoupon("STREAK7"));
-        toast.success("7-day streak! We added an $8 coupon to your account.");
+        toast.success("7-day streak! We added a R150 coupon to your account.");
       } catch {
         toast.error("Your coins are safe, but the streak coupon didn't load. Enter STREAK7 in your cart to use it.");
       }
@@ -43,7 +43,7 @@ export default function CheckInModal() {
             <li key={i} className={cn("flex flex-col items-center gap-1 rounded-xl border-2 border-transparent bg-surface py-3 text-xs", got && "bg-success-soft text-success", isNext && "border-primary bg-primary-soft", i === 6 && "col-span-2")}>
               <span className="font-semibold">Day {i + 1}</span>
               {got ? <Check size={20} aria-label="Claimed" /> : i === 6 ? <Gift size={20} aria-hidden /> : <Coins size={20} aria-hidden />}
-              <span className="font-bold">+{n}{i === 6 && " and $8 off"}</span>
+              <span className="font-bold">+{n}{i === 6 && " and R150 off"}</span>
             </li>
           );
         })}

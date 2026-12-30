@@ -1,10 +1,11 @@
 import { Headset, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 import { shippingRules, site } from "@/lib/site";
+import { money } from "@/lib/utils";
 
 export function TrustStrip() {
   const items = [
-    { icon: Truck, title: "Free shipping", body: `On orders $${shippingRules.freeThreshold}+` },
+    { icon: Truck, title: "Free shipping", body: `On orders ${money(shippingRules.freeThreshold)}+` },
     { icon: ShieldCheck, title: "Buyer protection", body: "Refund if it's not right" },
     { icon: RotateCcw, title: "Free returns", body: "Within 30 days" },
     { icon: Headset, title: "24/7 support", body: "Real people, any time" },
@@ -22,7 +23,7 @@ export function TrustStrip() {
 }
 
 const groups: { title: string; links: [string, string][] }[] = [
-  { title: "Deals", links: [["Flash sale", "/shop?flash=1"], ["Best sellers", "/shop?best=1"], ["Biggest discounts", "/shop?sort=discount"], ["Under $50", "/shop?max=50"]] },
+  { title: "Deals", links: [["Flash sale", "/shop?flash=1"], ["Best sellers", "/shop?best=1"], ["Biggest discounts", "/shop?sort=discount"], ["Under R1,000", "/shop?max=1000"]] },
   { title: "Rewards", links: [["Coupon center", "/coupons"], ["Invite friends", "/referral"], ["Wishlist", "/wishlist"], ["Recently viewed", "/recently-viewed"]] },
   { title: "Help", links: [["Track an order", "/track"], ["Contact support", "/support"], ["Returns", "/returns"], ["Your account", "/account"]] },
   { title: "Company", links: [["About us", "/about"], ["Terms", "/terms"], ["Privacy", "/privacy"]] },

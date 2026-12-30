@@ -8,17 +8,17 @@ import { ProductImage } from "@/components/product/product-image";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { Card, EmptyState, PageTitle, Skeleton } from "@/components/ui/misc";
-import { stateFromZip, US_STATES } from "@/lib/address";
+import { provinceFromCode, PROVINCES } from "@/lib/address";
 import { fetchByIds } from "@/lib/api";
 import { addressSchema, emailSchema, type CheckoutBody } from "@/lib/checkout-schema";
-import { shippingRules } from "@/lib/site";
+import { coinsFor, shippingRules } from "@/lib/site";
 import type { Address, Order, ShippingMethod } from "@/lib/types";
 import { cn, deliveryWindow, money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useCartView } from "@/store/hooks";
 import { useUser } from "@/store/user";
 
-const blank: Address = { name: "", phone: "", line1: "", line2: "", city: "", state: "", zip: "", country: "US" };
+const blank: Address = { name: "", phone: "", line1: "", line2: "", city: "", state: "", zip: "", country: "ZA" };
 type FormKey = "email" | keyof Address;
 type Errors = Partial<Record<FormKey, string>>;
 
@@ -55,7 +55,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
   const setField = (k: keyof Address, v: string) => {
     setAddress((a) => {
       const next = { ...a, [k]: v } as Address;
-      const state = k === "zip" ? stateFromZip(v) : null;
+      const state = k === "zip" ? provinceFromCode(v) : null;
       return state ? { ...next, state } : next;
     });
     setErrors((e) => ({ ...e, [k]: undefined, ...(k === "zip" ? { state: undefined } : {}) }));
@@ -93,7 +93,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
         window.location.assign(data.url); // On to Stripe. The cart clears once payment is confirmed.
         return;
       }
-      addCoins(Math.floor(data.order.total));
+      addCoins(coinsFor(data.order.total));
       router.push(`/checkout/success?order=${data.order.order_number}`);
       window.setTimeout(clear, 800);
     } catch {
@@ -132,15 +132,15 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
             {addresses.length > 0 && (
               <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Saved addresses">{addresses.map((a) => <button key={a.line1 + a.zip + a.name} type="button" onClick={() => { setAddress(a); setErrors({}); }} aria-pressed={address.line1 === a.line1 && address.zip === a.zip} className="min-h-11 rounded-lg border-2 border-line px-3 text-left text-xs aria-pressed:border-primary aria-pressed:bg-primary-soft"><b>{a.name}</b><br />{a.line1}, {a.city}</button>)}</div>
             )}
-            {/* Browser autofill works through the autocomplete attributes, and ZIP fills in the state.
+            {/* Browser autofill works through the autocomplete attributes, and the postal code fills in the province.
                 TODO(production): add Google Places or Mapbox for type-ahead street addresses. */}
             <div className="grid grid-cols-6 gap-3">
               {text("name", "Full name", "shipping name", { wrapClass: "col-span-6 sm:col-span-3" })}
               {text("phone", "Phone", "shipping tel", { wrapClass: "col-span-6 sm:col-span-3", inputMode: "tel", type: "tel" })}
               {text("line1", "Street address", "shipping address-line1", { wrapClass: "col-span-6 sm:col-span-4" })}
-              {text("line2", "Apt, suite (optional)", "shipping address-line2", { wrapClass: "col-span-6 sm:col-span-2" })}
-              {text("zip", "ZIP code", "shipping postal-code", { wrapClass: "col-span-2", inputMode: "numeric" })}
-              <SelectField label="State" autoComplete="shipping address-level1" wrapClass="col-span-2" value={address.state} error={errors.state} onChange={(e) => setField("state", e.target.value)}><option value="">Choose</option>{US_STATES.map((s) => <option key={s}>{s}</option>)}</SelectField>
+              {text("line2", "Unit, complex (optional)", "shipping address-line2", { wrapClass: "col-span-6 sm:col-span-2" })}
+              {text("zip", "Postal code", "shipping postal-code", { wrapClass: "col-span-2", inputMode: "numeric" })}
+              <SelectField label="Province" autoComplete="shipping address-level1" wrapClass="col-span-2" value={address.state} error={errors.state} onChange={(e) => setField("state", e.target.value)}><option value="">Choose</option>{PROVINCES.map((s) => <option key={s}>{s}</option>)}</SelectField>
               {text("city", "City", "shipping address-level2", { wrapClass: "col-span-2" })}
             </div>
           </Card>

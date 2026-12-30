@@ -31,7 +31,7 @@ export function GameStrip() {
     <section aria-label="Rewards" className="grid gap-2 sm:grid-cols-3 lg:gap-3">
       <button type="button" className={`${tile} bg-primary`} onClick={() => open("wheel")}>
         <svg viewBox="0 0 40 40" className="h-11 w-11 shrink-0 rounded-full border-2 border-ink" aria-hidden>{[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <path key={n} d="M20 20V0A20 20 0 0 1 34.14 5.86Z" transform={`rotate(${n * 45} 20 20)`} fill={n % 2 ? "#FFD166" : "#fff"} />)}</svg>
-        <span><b className="block font-display text-base leading-tight">Spin to win up to $10 off</b><span className="text-xs">One free spin a day</span></span>
+        <span><b className="block font-display text-base leading-tight">Spin to win up to R200 off</b><span className="text-xs">One free spin a day</span></span>
       </button>
       <button type="button" className={`${tile} bg-accent`} onClick={() => open("checkin")}>
         <CalendarCheck size={36} className="shrink-0" aria-hidden />
@@ -39,7 +39,7 @@ export function GameStrip() {
       </button>
       <Link href="/referral" className={`${tile} bg-ink text-white`}>
         <Users size={36} className="shrink-0 text-accent" aria-hidden />
-        <span><b className="block font-display text-base leading-tight">Invite friends, earn $10</b><span className="text-xs">You both get a reward</span></span>
+        <span><b className="block font-display text-base leading-tight">Invite friends, earn R200</b><span className="text-xs">You both get a reward</span></span>
       </Link>
     </section>
   );

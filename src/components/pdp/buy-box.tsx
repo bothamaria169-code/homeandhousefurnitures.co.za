@@ -103,7 +103,7 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
       </div>
 
       <div className="space-y-3 rounded-xl bg-white p-4 text-sm">
-        <p className="flex gap-3"><Truck size={20} className="shrink-0 text-success" aria-hidden /><span><b>{p.free_shipping || sale >= shippingRules.freeThreshold ? "Free shipping" : `Free shipping on orders $${shippingRules.freeThreshold}+`}</b><br /><span className="text-ink-muted" suppressHydrationWarning>Arrives {deliveryWindow(new Date(), days)}</span></span></p>
+        <p className="flex gap-3"><Truck size={20} className="shrink-0 text-success" aria-hidden /><span><b>{p.free_shipping || sale >= shippingRules.freeThreshold ? "Free shipping" : `Free shipping on orders ${money(shippingRules.freeThreshold)}+`}</b><br /><span className="text-ink-muted" suppressHydrationWarning>Arrives {deliveryWindow(new Date(), days)}</span></span></p>
         <p className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-success" aria-hidden /><span><b>Buyer protection</b><br /><span className="text-ink-muted">Full refund if it arrives damaged, late or not as described. Free returns for 30 days.</span></span></p>
       </div>
 

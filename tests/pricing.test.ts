@@ -3,8 +3,9 @@ import { test } from "node:test";
 import { buildCoupons } from "../src/data/coupons";
 import { buildProducts } from "../src/data/products";
 import { categories } from "../src/data/categories";
-import { stateFromZip } from "../src/lib/address";
+import { provinceFromCode } from "../src/lib/address";
 import { bestCoupon, couponProblem, quote, type PriceLine } from "../src/lib/pricing";
+import { money } from "../src/lib/utils";
 import type { Coupon } from "../src/lib/types";
 
 const line = (productId: string, unitPrice: number, qty = 1, extra: Partial<PriceLine> = {}): PriceLine => ({ productId, unitPrice, qty, freeShipping: false, ...extra });
@@ -12,26 +13,26 @@ const coupon = (c: Partial<Coupon>): Coupon => ({ id: "x", code: "X", label: "",
 
 test("empty cart costs nothing", () => assert.equal(quote([], null, "express").total, 0));
 
-test("shipping is charged below $29 and free from $29", () => {
-  assert.equal(quote([line("a", 28.99)], null, "standard").total, 34.98);
-  assert.equal(quote([line("a", 28.99)], null, "standard").toFreeShipping, 0.01);
-  assert.equal(quote([line("a", 29)], null, "standard").shipping, 0);
+test("shipping is charged below R499 and free from R499", () => {
+  assert.equal(quote([line("a", 498.99)], null, "standard").total, 597.99);
+  assert.equal(quote([line("a", 498.99)], null, "standard").toFreeShipping, 0.01);
+  assert.equal(quote([line("a", 499)], null, "standard").shipping, 0);
   assert.equal(quote([line("a", 5, 1, { freeShipping: true })], null, "standard").shipping, 0);
-  assert.equal(quote([line("a", 500)], null, "express").shipping, 14.99);
+  assert.equal(quote([line("a", 5000)], null, "express").shipping, 249);
 });
 
 test("fixed coupons never push a total below zero", () => {
-  const q = quote([line("a", 30)], coupon({ value: 100 }), "standard");
-  assert.equal(q.couponDiscount, 30);
+  const q = quote([line("a", 600)], coupon({ value: 1000 }), "standard");
+  assert.equal(q.couponDiscount, 600);
   assert.equal(q.total, 0);
 });
 
 test("percent coupons round to the cent and apply after the bundle discount", () => {
   const b = { id: "a", productIds: ["a", "b"] };
-  const q = quote([line("a", 100, 1, { bundle: b }), line("b", 50, 1, { bundle: b })], coupon({ type: "percent", value: 15 }), "standard");
-  assert.equal(q.bundleDiscount, 15);
-  assert.equal(q.couponDiscount, 20.25);
-  assert.equal(q.total, 114.75);
+  const q = quote([line("a", 1000, 1, { bundle: b }), line("b", 500.5, 1, { bundle: b })], coupon({ type: "percent", value: 15 }), "standard");
+  assert.equal(q.bundleDiscount, 150.05);
+  assert.equal(q.couponDiscount, 202.57);
+  assert.equal(q.total, 1147.88);
 });
 
 test("bundle discount needs every piece, and covers complete sets only", () => {
@@ -41,7 +42,7 @@ test("bundle discount needs every piece, and covers complete sets only", () => {
 });
 
 test("coupons respect minimum spend and expiry", () => {
-  assert.match(couponProblem(coupon({ min_spend: 50 }), 40) ?? "", /\$10\.00 more/);
+  assert.match(couponProblem(coupon({ min_spend: 50 }), 40) ?? "", /R10 more/);
   assert.match(couponProblem(coupon({ expires_at: "2020-01-01" }), 40) ?? "", /expired/);
   assert.equal(quote([line("a", 40)], coupon({ value: 5, min_spend: 50 }), "standard").discount, 0);
 });
@@ -61,7 +62,7 @@ test("catalogue: 40+ products, 10 categories, sane prices, discounts and stock",
   assert.equal(new Set(products.map((p) => p.slug)).size, products.length);
   assert.equal(new Set(products.flatMap((p) => p.variants.map((v) => v.sku))).size, products.flatMap((p) => p.variants).length);
   for (const p of products) {
-    assert.ok(p.sale_price >= 15 && p.sale_price <= 600, `${p.name} price`);
+    assert.ok(p.sale_price >= 250 && p.sale_price <= 11000, `${p.name} price`);
     assert.ok(p.discount_pct >= 20 && p.discount_pct <= 70, `${p.name} discount ${p.discount_pct}`);
     assert.equal(p.variants.reduce((s, v) => s + v.stock, 0), p.stock, `${p.name} stock`);
     if (p.is_flash_sale) assert.ok(new Date(p.flash_ends_at ?? 0) > new Date());
@@ -74,8 +75,14 @@ test("coupon codes are unique and unexpired", () => {
   for (const c of cs) assert.ok(new Date(c.expires_at) > new Date());
 });
 
-test("ZIP fills in the state", () => {
-  assert.equal(stateFromZip("10001"), "NY");
-  assert.equal(stateFromZip("94103"), "CA");
-  assert.equal(stateFromZip("abc"), null);
+test("postal code fills in the province", () => {
+  assert.equal(provinceFromCode("2196"), "Gauteng");
+  assert.equal(provinceFromCode("8001"), "Western Cape");
+  assert.equal(provinceFromCode("abc"), null);
+});
+
+test("money is shown in rand", () => {
+  assert.equal(money(269), "R269");
+  assert.equal(money(6499), "R6,499");
+  assert.equal(money(1234567.5), "R1,234,567.50");
 });

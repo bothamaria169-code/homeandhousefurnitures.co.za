@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Card, EmptyState, PageTitle, Skeleton } from "@/components/ui/misc";
 import { getJson, lookupCoupon } from "@/lib/api";
-import { COINS_COUPON_CODE, COINS_PER_COUPON } from "@/lib/site";
+import { COINS_COUPON_CODE, COINS_PER_COUPON, RAND_PER_COIN } from "@/lib/site";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { Order } from "@/lib/types";
 import { cn, isEmail } from "@/lib/utils";
@@ -52,7 +52,7 @@ function CoinsTab() {
   const holding = usableCoupons({ coupons, usedCodes }).some((c) => c.code === COINS_COUPON_CODE);
   const redeem = async () => {
     setBusy(true);
-    try { const c = await lookupCoupon(COINS_COUPON_CODE); collect(c); addCoins(-COINS_PER_COUPON); toast.success("Swapped! Your $5 coupon is ready."); }
+    try { const c = await lookupCoupon(COINS_COUPON_CODE); collect(c); addCoins(-COINS_PER_COUPON); toast.success("Swapped! Your R100 coupon is ready."); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Could not redeem your coins."); }
     finally { setBusy(false); }
   };
@@ -60,8 +60,8 @@ function CoinsTab() {
     <Card className="space-y-4">
       <p className="flex items-center gap-3"><Coins size={36} className="text-primary-dark" aria-hidden /><span><span className="price block text-4xl">{coins.toLocaleString("en-US")}</span>coins</span></p>
       <div className="h-2 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full bg-primary" style={{ width: `${Math.min(100, (coins / COINS_PER_COUPON) * 100)}%` }} /></div>
-      <p className="text-ink-muted">{COINS_PER_COUPON} coins = a $5 coupon. Earn 1 coin per $1 you spend, plus daily check-ins and spins.{holding && " Use the coin coupon you already have before swapping more."}</p>
-      <div className="flex flex-wrap gap-2"><Button disabled={coins < COINS_PER_COUPON || busy || holding} onClick={() => void redeem()}>Swap for $5 off</Button><Button variant="outline" onClick={() => open("checkin")}>Daily check-in</Button><Button variant="outline" onClick={() => open("wheel")}>Spin the wheel</Button></div>
+      <p className="text-ink-muted">{COINS_PER_COUPON} coins = a R100 coupon. Earn 1 coin per R{RAND_PER_COIN} you spend, plus daily check-ins and spins.{holding && " Use the coin coupon you already have before swapping more."}</p>
+      <div className="flex flex-wrap gap-2"><Button disabled={coins < COINS_PER_COUPON || busy || holding} onClick={() => void redeem()}>Swap for R100 off</Button><Button variant="outline" onClick={() => open("checkin")}>Daily check-in</Button><Button variant="outline" onClick={() => open("wheel")}>Spin the wheel</Button></div>
     </Card>
   );
 }

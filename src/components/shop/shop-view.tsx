@@ -11,7 +11,7 @@ import { parseQuery, sortOptions } from "@/lib/query";
 import type { ProductPage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const priceBands: [string, string | null, string | null][] = [["Under $50", null, "50"], ["$50 to $150", "50", "150"], ["$150 to $300", "150", "300"], ["$300+", "300", null]];
+const priceBands: [string, string | null, string | null][] = [["Under R1,000", null, "1000"], ["R1,000 to R2,500", "1000", "2500"], ["R2,500 to R5,000", "2500", "5000"], ["R5,000+", "5000", null]];
 
 /** Filters live in the URL, so any view can be shared, bookmarked or reached with Back. */
 export function ShopView({ initial, search }: { initial: ProductPage; search: string }) {
@@ -45,7 +45,7 @@ export function ShopView({ initial, search }: { initial: ProductPage; search: st
   };
   const priceForm = (
     <form key={`${q.min}-${q.max}`} onSubmit={customPrice} className="flex items-center gap-1.5" aria-label="Custom price range">
-      {(["min", "max"] as const).map((k) => <input key={k} name={k} type="number" min={0} inputMode="numeric" defaultValue={q[k] ?? ""} placeholder={k === "min" ? "$ Min" : "$ Max"} aria-label={k === "min" ? "Lowest price" : "Highest price"} className="h-9 w-[76px] rounded-full border border-[#8A8A8A] px-3 text-base sm:text-xs" />)}
+      {(["min", "max"] as const).map((k) => <input key={k} name={k} type="number" min={0} inputMode="numeric" defaultValue={q[k] ?? ""} placeholder={k === "min" ? "R Min" : "R Max"} aria-label={k === "min" ? "Lowest price" : "Highest price"} className="h-9 w-[84px] rounded-full border border-[#8A8A8A] px-3 text-base sm:text-xs" />)}
       <Button type="submit" size="sm" variant="outline">Go</Button>
     </form>
   );
