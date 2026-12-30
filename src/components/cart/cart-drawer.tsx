@@ -15,8 +15,8 @@ export default function CartDrawer() {
     <Sheet open={panel === "cart"} onClose={close} title={`Your cart (${view.totals.itemCount})`}>
       {view.lines.length === 0 ? (
         <div className="flex-1 overflow-y-auto p-3">
-          <EmptyState icon={<ShoppingCart />} title="Your cart is empty" body="Flash deals are moving fast. Find one before it's gone." />
-          <Button asChild className="mx-auto flex w-fit"><Link href="/shop?flash=1" onClick={close}>Shop flash deals</Link></Button>
+          <EmptyState icon={<ShoppingCart />} title="Your cart is empty" body="Find something you love and it will wait for you here." />
+          <Button asChild className="mx-auto flex w-fit"><Link href="/shop" onClick={close}>Start shopping</Link></Button>
         </div>
       ) : (
         <>

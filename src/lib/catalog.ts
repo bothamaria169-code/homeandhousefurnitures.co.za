@@ -5,12 +5,13 @@ import { categorySlug } from "@/data/categories";
 import { buildCoupons } from "@/data/coupons";
 import { buildProducts } from "@/data/products";
 import { hasSupabase } from "./env";
+import { getLiveProducts, getShop } from "./shop";
 import { adminSupabase, publicSupabase } from "./supabase/server";
 import type { CategorySlug, Coupon, Product, ProductPage, ProductQuery, Review } from "./types";
 
 /**
- * Catalogue access. Reads Supabase when configured, otherwise the built-in
- * demo data, so pages never care which one is in use.
+ * Catalogue access. Reads Supabase when configured, then the products added in
+ * the admin, and the samples only while there are none. Pages never care which.
  *
  * Filtering runs in memory over a 60-second cached copy, which is fast and
  * simple for a few hundred products.
@@ -36,7 +37,7 @@ function settleFlash(p: Product, now: number): Product {
 
 export const getAllProducts = cache(async (): Promise<Product[]> => {
   const now = Date.now();
-  if (!hasSupabase) return buildProducts(now);
+  if (!hasSupabase) return getLiveProducts() ?? buildProducts(now);
   return (await fetchProducts()).map((p) => settleFlash(p, now));
 });
 
@@ -99,11 +100,12 @@ const pairs: Record<CategorySlug, CategorySlug[]> = {
   sofas: ["tables", "decor"], beds: ["storage", "lighting"], chairs: ["tables", "decor"],
   tables: ["chairs", "lighting"], storage: ["decor", "lighting"], lighting: ["decor", "tables"],
   decor: ["lighting", "storage"], outdoor: ["lighting", "decor"], kids: ["storage", "decor"],
-  office: ["lighting", "storage"],
+  office: ["lighting", "storage"], industrial: ["storage", "office"],
 };
 
 /** The product plus two popular matches. Stable, so the API can verify bundles. */
 export async function getBundle(product: Product): Promise<Product[]> {
+  if (!getShop().rewards) return []; // Never give away a discount the owner did not set.
   const all = await getAllProducts();
   const extras = pairs[categorySlug(product.category_id)].map(
     (cat) =>
@@ -123,7 +125,7 @@ export async function getRelated(product: Product, limit = 12): Promise<Product[
 
 export async function getCoupons(): Promise<Coupon[]> {
   const db = adminSupabase();
-  if (!db) return hasSupabase ? [] : buildCoupons();
+  if (!db) return hasSupabase || !getShop().rewards ? [] : buildCoupons();
   const { data, error } = await db.from("coupons").select("*").returns<(Coupon & { used_count: number })[]>();
   if (error) throw new Error(`Could not load coupons: ${error.message}`);
   return data

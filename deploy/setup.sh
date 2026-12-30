@@ -22,15 +22,14 @@ main() {
 
   echo; echo "Press Enter to keep the current value, or to skip a key you don't have yet. Keys stay hidden as you paste."
   ask NEXT_PUBLIC_SITE_URL      "Website address" "https://homeandhousefurnitures.co.za"
+  ask ADMIN_PASSWORD            "Choose an admin password (12 or more characters, no quote marks)" "" hidden
+  while [ "$(saved ADMIN_PASSWORD | wc -m)" -lt 13 ]; do
+    echo "That's too short. Use at least 12 characters."
+    ask ADMIN_PASSWORD          "Choose an admin password" "" hidden
+  done
   ask CLOUDFLARE_TUNNEL_TOKEN   "Cloudflare tunnel token" "" hidden
   ask SMTP2GO_API_KEY           "SMTP2GO API key" "" hidden
   ask EMAIL_FROM                "Send emails from" "orders@homeandhousefurnitures.co.za"
-  ask SUPPORT_EMAIL             "Support messages go to" ""
-  ask NEXT_PUBLIC_SUPABASE_URL  "Supabase project URL" ""
-  ask NEXT_PUBLIC_SUPABASE_ANON_KEY "Supabase anon key" "" hidden
-  ask SUPABASE_SERVICE_ROLE_KEY "Supabase service role key" "" hidden
-  ask STRIPE_SECRET_KEY         "Stripe secret key" "" hidden
-  ask STRIPE_WEBHOOK_SECRET     "Stripe webhook secret" "" hidden
 
   # The timer runs a copy outside the repo, so an update can't change it mid-run.
   cat > /etc/systemd/system/homeandhouse-deploy.service <<'UNIT'
@@ -60,13 +59,17 @@ UNIT
   systemctl daemon-reload
   systemctl enable -q --now homeandhouse-deploy.timer
   echo; echo "Done. The site is running and updates itself from GitHub."
+  echo "Sign in at $(saved NEXT_PUBLIC_SITE_URL)/admin to add your products and details."
   grep -q '^CLOUDFLARE_TUNNEL_TOKEN=.' "$APP/.env" || echo "It is not public yet: run this again with your Cloudflare tunnel token."
 }
+
+# The value saved for a setting, or nothing.
+saved() { sed -n "s/^$1='\(.*\)'\$/\1/p" "$APP/.env"; }
 
 # ask NAME "Question" "default" [hidden]
 ask() {
   local name=$1 question=$2 default=$3 hide=${4:-} current value=""
-  current=$(sed -n "s/^$name='\(.*\)'\$/\1/p" "$APP/.env")
+  current=$(saved "$name")
   local shown=${current:-$default}
   if [ -n "$hide" ]; then
     if [ -n "$current" ]; then shown="saved"; else shown="none"; fi

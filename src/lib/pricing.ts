@@ -1,4 +1,5 @@
-import { BUNDLE_DISCOUNT_PCT, shippingRules } from "./site";
+import type { DeliveryRules } from "./shop-types";
+import { BUNDLE_DISCOUNT_PCT } from "./site";
 import type { Coupon, ShippingMethod } from "./types";
 import { money } from "./utils";
 
@@ -27,7 +28,9 @@ export interface Quote {
   discount: number;
   shipping: number;
   total: number;
-  /** Amount still needed for free shipping; 0 once unlocked. */
+  /** True when standard delivery costs nothing for this cart. */
+  freeStandard: boolean;
+  /** Amount still needed for free shipping; 0 once unlocked or when it is not offered. */
   toFreeShipping: number;
 }
 
@@ -59,7 +62,7 @@ function bundleDiscountCents(lines: PriceLine[]): number {
   return total;
 }
 
-export function quote(lines: PriceLine[], coupon: Coupon | null, method: ShippingMethod, now = new Date()): Quote {
+export function quote(lines: PriceLine[], coupon: Coupon | null, method: ShippingMethod, rules: DeliveryRules, now = new Date()): Quote {
   const subtotal = lines.reduce((s, l) => s + cents(l.unitPrice) * l.qty, 0);
   const bundle = bundleDiscountCents(lines);
   const merchandise = subtotal - bundle;
@@ -70,13 +73,13 @@ export function quote(lines: PriceLine[], coupon: Coupon | null, method: Shippin
   if (active?.type === "percent") couponCut = Math.round((merchandise * active.value) / 100);
   couponCut = Math.min(couponCut, merchandise);
 
-  const threshold = cents(shippingRules.freeThreshold);
+  const threshold = rules.freeThreshold === null ? Infinity : cents(rules.freeThreshold);
   const allFree = lines.length > 0 && lines.every((l) => l.freeShipping);
   const freeStandard = subtotal >= threshold || allFree || active?.type === "shipping";
   let shipping = 0;
   if (lines.length > 0 && method !== "collection") {
-    if (method === "express") shipping = cents(shippingRules.expressFee);
-    else shipping = freeStandard ? 0 : cents(shippingRules.standardFee);
+    if (method === "express" && rules.expressFee !== null) shipping = cents(rules.expressFee);
+    else shipping = freeStandard ? 0 : cents(rules.standardFee);
   }
 
   return {
@@ -87,17 +90,18 @@ export function quote(lines: PriceLine[], coupon: Coupon | null, method: Shippin
     discount: dollars(bundle + couponCut),
     shipping: dollars(shipping),
     total: dollars(merchandise - couponCut + shipping),
-    toFreeShipping: freeStandard ? 0 : dollars(threshold - subtotal),
+    freeStandard,
+    toFreeShipping: freeStandard || threshold === Infinity ? 0 : dollars(threshold - subtotal),
   };
 }
 
 /** The eligible coupon that saves the most, or null. */
-export function bestCoupon(lines: PriceLine[], coupons: Coupon[], method: ShippingMethod, now = new Date()): Coupon | null {
-  const baseline = quote(lines, null, method, now).total;
+export function bestCoupon(lines: PriceLine[], coupons: Coupon[], method: ShippingMethod, rules: DeliveryRules, now = new Date()): Coupon | null {
+  const baseline = quote(lines, null, method, rules, now).total;
   let best: Coupon | null = null;
   let bestTotal = baseline;
   for (const c of coupons) {
-    const t = quote(lines, c, method, now).total;
+    const t = quote(lines, c, method, rules, now).total;
     if (t < bestTotal) {
       best = c;
       bestTotal = t;

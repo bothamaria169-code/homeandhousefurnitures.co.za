@@ -4,7 +4,7 @@ A deal-driven furniture marketplace: flash sales, coupons, a prize wheel, daily 
 
 ## Run it
 
-You need Node 18.17 or newer. No accounts or API keys are required.
+You need Node 22.13 or newer. No accounts or API keys are required.
 
 ```bash
 npm install
@@ -20,20 +20,28 @@ Open http://localhost:3000. Without keys the store runs in **preview mode**: sam
 | --- | --- |
 | `npm run build` then `npm start` | Production build |
 | `npm run typecheck`, `npm run lint`, `npm test` | Checks (pricing, catalogue and address tests) |
-| `npm run db:seed` | Fills Supabase with the 10 categories and the coupons |
+| `npm run db:seed` | Fills Supabase with the categories and the coupons |
 | `npm run check:images` | Confirms every product photo still loads |
+
+## The admin
+
+Set `ADMIN_PASSWORD` (12 or more characters) and open `/admin`.
+
+| Page | What it does |
+| --- | --- |
+| Products | Name, category, price, photos, colours, sizes, stock. Show or hide each one |
+| Inbox | Quote requests and messages, with email, call and WhatsApp buttons |
+| Settings | Contact details, collection address and hours, delivery areas and charges, returns policy |
+
+The samples and the preview notice disappear once settings are saved **and** one product with a photo is showing. Until a payment method is connected, shoppers then send their cart as a quote request. Coupons, coins, the wheel and referrals switch off too, because they give away money the owner has not agreed to.
+
+Everything is stored in `DATA_DIR`: one SQLite file and a photo folder. Back up that folder.
 
 ## Go live
 
-1. **Name it.** Set the support email, social links and `collectionPoint` (address and hours) in `src/lib/site.ts`. Paid orders can only choose collection once that address is set. The name is there too, with the wordmark in `Logo` (`src/components/layout/header.tsx`), and `src/app/icon.svg`.
-2. **Supabase.** Create a project, copy `.env.example` to `.env.local` and fill in the three Supabase keys. Run `supabase/migrations/0001_init.sql` in the SQL editor.
-3. **Products.** Run `npm run db:seed` for categories and coupons, then add your own products, photos, prices and stock in the `products` and `variants` tables.
-4. **Sign-in.** In Supabase, open Authentication, turn on Google and Facebook, and add `https://YOUR-DOMAIN/auth/callback` as a redirect URL. Email sign-in links work without extra setup.
-5. **Stripe.** Check first that Stripe offers accounts in your country. If not, the checkout needs a local provider such as PayFast or Paystack. Add `STRIPE_SECRET_KEY`. Create a webhook to `https://YOUR-DOMAIN/api/webhooks/stripe` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, then set `STRIPE_WEBHOOK_SECRET`. Turn on Apple Pay and Google Pay in the Stripe dashboard.
-6. **Email.** Add `SMTP2GO_API_KEY`, `EMAIL_FROM` and `SUPPORT_EMAIL` for order confirmations, quote requests and the support form. Quote requests go to `SUPPORT_EMAIL`, and the form says it is off until that is set. In Supabase, enter the same SMTP2GO account under Authentication > SMTP so sign-in links use it too.
-7. **Deploy.** For your own server, follow [deploy/README.md](deploy/README.md). Or import the repo into Vercel (or any Node host), add the same variables, and set `NEXT_PUBLIC_SITE_URL` to your domain.
+Follow [deploy/README.md](deploy/README.md). Add `SMTP2GO_API_KEY` and `EMAIL_FROM` to have quote requests and messages emailed as well.
 
-Stripe stays off until Supabase is set up, so sample products can never be charged for.
+**Optional: Supabase and Stripe.** The code also supports Supabase (accounts, saved orders) with Stripe payments. Run `supabase/migrations/0001_init.sql` and `npm run db:seed`, then set the keys in `.env.example`. Products then come from Supabase and not from the admin. Stripe stays off without Supabase. As far as we know Stripe does not open accounts for South African businesses, so check before relying on it.
 
 Test the webhook locally:
 
@@ -57,7 +65,8 @@ tests/            unit tests
 ```
 
 - `lib/pricing.ts` does all cart maths, in the browser and again on the server.
-- `lib/catalog.ts` reads Supabase if configured, else the demo data. Pages don't know which.
+- `lib/catalog.ts` reads Supabase if configured, then the admin's products, else the samples. Pages don't know which.
+- `lib/db.ts` is the shop's own database, `lib/shop.ts` decides what is live, and `lib/admin-auth.ts` guards the admin.
 
 ## Real or simulated?
 
@@ -69,7 +78,7 @@ tests/            unit tests
 | Order form checks, postal code to province | Guest order tracking across devices, order confirmation emails (SMTP2GO) | Tracking progress on demo orders |
 | Wishlist and recently viewed (this browser) | Cloudinary images | |
 
-Not built: shipping update emails, an admin screen, writing a review, product video, street-address suggestions, VAT invoices, and shipping outside South Africa.
+Not built: shipping update emails, writing a review, product video, street-address suggestions, VAT invoices, and shipping outside South Africa.
 
 ## Before you sell to real people
 
@@ -80,8 +89,7 @@ Urgency only stays legal while it is true, so the store ties it to data:
 - Reviews, ratings and sold counts start at zero and only come from real orders.
 - `base_price` is shown crossed out, so it must be a price you really charged.
 - Prices are in rand and shown as the final price, so include VAT if you are registered.
-- The returns page promises free returns for 30 days. Change it if you can't keep that.
-- The Terms, Privacy and Returns pages are starter text. Have a lawyer review them.
+- The Terms and Privacy pages are starter text. Have a lawyer review them.
 
 ## Design notes
 

@@ -2,6 +2,7 @@ import "server-only";
 import { categorySlug } from "@/data/categories";
 import { findCoupon, getAllProducts, getBundle } from "./catalog";
 import { couponProblem, quote, type PriceLine, type Quote } from "./pricing";
+import { getShop } from "./shop";
 import { MAX_QTY } from "./site";
 import type { Coupon, OrderItem, ShippingMethod } from "./types";
 import { variantLabel } from "./variants";
@@ -15,6 +16,8 @@ export class CheckoutError extends Error {}
 
 /** Rebuilds the order from ids and quantities only. No client price is trusted. */
 export async function priceOrder(items: CheckoutItem[], couponCode: string | null, method: ShippingMethod) {
+  const { rules } = getShop();
+  if (method === "express" && rules.expressFee === null) throw new CheckoutError("Express delivery isn't offered right now. Please choose another option.");
   const products = await getAllProducts();
   const lines: PriceLine[] = [];
   const orderItems: Omit<OrderItem, "id">[] = [];
@@ -57,12 +60,12 @@ export async function priceOrder(items: CheckoutItem[], couponCode: string | nul
   if (couponCode) {
     coupon = await findCoupon(couponCode);
     if (!coupon) throw new CheckoutError("That coupon is no longer valid. Remove it to continue.");
-    const base = quote(lines, null, method);
+    const base = quote(lines, null, method, rules);
     const problem = couponProblem(coupon, base.subtotal - base.bundleDiscount);
     if (problem) throw new CheckoutError(problem);
     if (coupon.type === "shipping" && method === "collection") throw new CheckoutError("Collection is already free. Remove the free delivery coupon to continue.");
   }
-  const totals: Quote = quote(lines, coupon, method);
+  const totals: Quote = quote(lines, coupon, method, rules);
   return { orderItems, totals, coupon };
 }
 

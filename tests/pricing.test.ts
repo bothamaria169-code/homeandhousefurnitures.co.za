@@ -4,11 +4,16 @@ import { buildCoupons } from "../src/data/coupons";
 import { buildProducts } from "../src/data/products";
 import { categories } from "../src/data/categories";
 import { provinceFromCode } from "../src/lib/address";
-import { bestCoupon, couponProblem, quote, type PriceLine } from "../src/lib/pricing";
+import { bestCoupon as bestWith, couponProblem, quote as quoteWith, type PriceLine } from "../src/lib/pricing";
+import { productSchema, settingsSchema } from "../src/lib/shop-types";
+import { shippingRules } from "../src/lib/site";
 import { checkoutSchema } from "../src/lib/checkout-schema";
 import { quoteSchema } from "../src/lib/quote-schema";
 import { money } from "../src/lib/utils";
-import type { Coupon } from "../src/lib/types";
+import type { Coupon, ShippingMethod } from "../src/lib/types";
+
+const quote = (l: PriceLine[], c: Coupon | null, m: ShippingMethod) => quoteWith(l, c, m, shippingRules);
+const bestCoupon = (l: PriceLine[], c: Coupon[], m: ShippingMethod) => bestWith(l, c, m, shippingRules);
 
 const line = (productId: string, unitPrice: number, qty = 1, extra: Partial<PriceLine> = {}): PriceLine => ({ productId, unitPrice, qty, freeShipping: false, ...extra });
 const coupon = (c: Partial<Coupon>): Coupon => ({ id: "x", code: "X", label: "", type: "fixed", value: 0, min_spend: 0, expires_at: "2999-01-01", usage_limit: null, source: "public", ...c });
@@ -56,11 +61,11 @@ test("best coupon picks the biggest saving, or nothing", () => {
   assert.equal(bestCoupon([], list, "standard"), null);
 });
 
-test("catalogue: 40+ products, 10 categories, sane prices, discounts and stock", () => {
+test("catalogue: 40+ products, every category, sane prices, discounts and stock", () => {
   const products = buildProducts();
   assert.ok(products.length >= 40);
-  assert.equal(categories.length, 10);
-  for (const c of categories) assert.ok(products.some((p) => p.category_id === c.id), c.name);
+  assert.equal(categories.length, 11);
+  for (const c of categories.filter((x) => x.slug !== "industrial")) assert.ok(products.some((p) => p.category_id === c.id), c.name);
   assert.equal(new Set(products.map((p) => p.slug)).size, products.length);
   assert.equal(new Set(products.flatMap((p) => p.variants.map((v) => v.sku))).size, products.flatMap((p) => p.variants).length);
   for (const p of products) {
@@ -106,4 +111,24 @@ test("quote requests need contact details, items and a delivery area", () => {
   assert.ok(quoteSchema.safeParse(q).success);
   assert.equal(quoteSchema.safeParse({ ...q, delivery: "Deliver to me" }).success, false);
   assert.equal(quoteSchema.safeParse({ ...q, items: [{ what: "Workbench", qty: 0 }] }).success, false);
+});
+
+test("delivery follows the owner's settings", () => {
+  const rules = { ...shippingRules, standardFee: 350, freeThreshold: null, expressFee: 700 };
+  const q = quoteWith([line("a", 90000)], null, "standard", rules);
+  assert.deepEqual([q.shipping, q.toFreeShipping, q.freeStandard], [350, 0, false]);
+  assert.equal(quoteWith([line("a", 100)], null, "express", rules).shipping, 700);
+  assert.equal(quoteWith([line("a", 100, 1, { freeShipping: true })], null, "standard", rules).shipping, 0);
+});
+test("admin product rules", () => {
+  const opt = { id: null, color: "", size: "", extra: 0, stock: 3 };
+  const p = { name: "Steel bench", category: "industrial", description: "Heavy duty steel bench.", price: 2500, was: null, photos: [], options: [opt], dimensions: "", specs: "", care: "", freeDelivery: false, visible: false };
+  const bad = (x: object) => !productSchema.safeParse({ ...p, ...x }).success;
+  assert.ok(!bad({}));
+  assert.ok(bad({ visible: true }), "needs a photo to be shown");
+  assert.ok(bad({ was: 2000 }), "old price must be higher");
+  assert.ok(bad({ photos: ["/photos/../shop.db"] }));
+  assert.ok(bad({ options: [opt, opt] }), "duplicate option");
+  assert.ok(bad({ options: [{ ...opt, color: "Red" }, opt] }), "missing colour");
+  assert.ok(!settingsSchema.safeParse({}).success);
 });

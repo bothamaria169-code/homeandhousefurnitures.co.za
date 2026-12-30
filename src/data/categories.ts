@@ -20,6 +20,7 @@ export const categories: Category[] = [
   make("outdoor", "Outdoor", "Trees"),
   make("kids", "Kids", "Baby"),
   make("office", "Office", "Briefcase"),
+  make("industrial", "Industrial", "Factory"),
 ];
 
 export const categorySlug = (categoryId: string) => categoryId.replace(/^cat_/, "") as CategorySlug;

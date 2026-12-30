@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { emailSchema } from "@/lib/checkout-schema";
 import { sendSupportMessage } from "@/lib/email";
+import { receive, TOO_MANY } from "@/lib/receive";
 
 const schema = z.object({
   email: emailSchema,
@@ -11,14 +12,15 @@ const schema = z.object({
   website: z.string().max(200).optional(),
 });
 
-/** Emails the shop. `sent: false` means email is not set up, so the form opens the shopper's own mail app.
- *  TODO(production): add a Cloudflare rate-limiting rule for /api/support. */
+/** Saves a message for the team and emails it. */
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Please check your email and message." }, { status: 400 });
   if (parsed.data.website) return NextResponse.json({ sent: true });
   try {
-    return NextResponse.json({ sent: await sendSupportMessage(parsed.data) });
+    const m = parsed.data;
+    const ok = await receive(req, "message", { name: "", email: m.email, phone: "", body: `${m.topic}\n${m.message}` }, () => sendSupportMessage(m));
+    return ok ? NextResponse.json({ sent: true }) : NextResponse.json({ error: TOO_MANY }, { status: 429 });
   } catch (err) {
     console.error("POST /api/support", err);
     return NextResponse.json({ error: "Your message didn't send. Please try again in a minute." }, { status: 502 });

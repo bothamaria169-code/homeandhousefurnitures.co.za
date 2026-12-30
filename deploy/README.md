@@ -23,7 +23,21 @@ Log in to the server as root and run:
 curl -fsSL https://raw.githubusercontent.com/bothamaria169-code/homeandhousefurnitures.co.za/main/deploy/setup.sh | bash
 ```
 
-It asks for each key and stores them only on the server, in `/opt/homeandhouse/.env`. Run the same command again to change one.
+It asks you to choose an admin password, then for each key, and stores them only on the server, in `/opt/homeandhouse/.env`. Run the same command again to change one.
+
+## 3. Set up the store
+
+Open `/admin` on your website and sign in with the password you chose. Shoppers see the sample products and a preview notice until you have saved **Settings** and are showing at least one product with your own photo.
+
+## Back up
+
+Products, photos, settings and messages live in one Docker volume, which updates do not touch. Copy it to a file:
+
+```bash
+docker run --rm -v homeandhouse_data:/data:ro -v /root:/backup alpine tar czf /backup/store-backup.tar.gz -C /data .
+```
+
+The file is `/root/store-backup.tar.gz`. It holds customer details, so keep it somewhere private.
 
 ## Useful commands
 

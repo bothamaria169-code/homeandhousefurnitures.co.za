@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectField, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/misc";
 import { getJson } from "@/lib/api";
-import { site } from "@/lib/site";
 import { isEmail } from "@/lib/utils";
 
-/** Sends through SMTP2GO. If email is not set up, opens the shopper's own email app instead. */
+/** Lands in Admin > Inbox, and in the team's email when that is set up. */
 export function SupportForm() {
   const [v, setV] = useState({ email: "", topic: "Order", message: "", website: "" });
   const [errors, setErrors] = useState<{ email?: string | undefined; message?: string | undefined; form?: string | undefined }>({});
@@ -19,10 +18,8 @@ export function SupportForm() {
     if (bad.email || bad.message) return;
     setState("busy");
     try {
-      const { sent } = await getJson<{ sent: boolean }>("/api/support", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) });
-      if (sent) return setState("sent");
-      window.location.href = `mailto:${site.supportEmail}?subject=${encodeURIComponent(`${v.topic} question`)}&body=${encodeURIComponent(v.message)}`;
-      setState("idle");
+      await getJson("/api/support", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) });
+      setState("sent");
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : "Your message didn't send. Please try again." });
       setState("idle");

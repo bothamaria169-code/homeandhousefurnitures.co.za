@@ -10,7 +10,8 @@ import { Price } from "@/components/product/bits";
 import { ProductImage } from "@/components/product/product-image";
 import { useAddToCart } from "@/components/product/use-add-to-cart";
 import { fetchProducts, lookupCoupon } from "@/lib/api";
-import { MAX_QTY, shippingRules } from "@/lib/site";
+import { useShop } from "@/components/shop-context";
+import { MAX_QTY } from "@/lib/site";
 import type { Product } from "@/lib/types";
 import { money } from "@/lib/utils";
 import { useCart, type CartLine } from "@/store/cart";
@@ -46,9 +47,10 @@ export function CartLineRow({ line }: { line: CartLine }) {
 }
 
 export function FreeShippingBar({ view }: { view: CartView }) {
-  const { toFreeShipping, subtotal } = view.totals;
-  const done = toFreeShipping === 0;
-  const width = done ? 100 : Math.min(98, (subtotal / shippingRules.freeThreshold) * 100);
+  const { rules } = useShop();
+  const { toFreeShipping, subtotal, freeStandard: done } = view.totals;
+  if (rules.freeThreshold === null) return null;
+  const width = done ? 100 : Math.min(98, (subtotal / rules.freeThreshold) * 100);
   return (
     <div className={`rounded-lg p-3 text-xs ${done ? "bg-success-soft text-success" : "bg-accent-soft"}`} role="status">
       <p className="flex items-center gap-1.5 font-semibold"><Truck size={15} aria-hidden />
@@ -62,6 +64,7 @@ export function FreeShippingBar({ view }: { view: CartView }) {
 }
 
 export function PromoCode({ view }: { view: CartView }) {
+  const { rewards } = useShop();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -88,6 +91,7 @@ export function PromoCode({ view }: { view: CartView }) {
     }
   };
 
+  if (!rewards) return null;
   return (
     <div className="space-y-2">
       {view.coupon ? (
@@ -161,6 +165,8 @@ export function Upsells() {
 }
 
 export function CheckoutButtons({ onNavigate }: { onNavigate?: () => void }) {
+  const { checkout } = useShop();
+  if (checkout === "closed") return <Button asChild size="lg" className="w-full"><Link href="/quote?cart=1" {...(onNavigate ? { onClick: onNavigate } : {})}>Ask us for these items</Link></Button>;
   return (
     <div className="space-y-2">
       <Button asChild size="lg" className="w-full"><Link href="/checkout" {...(onNavigate ? { onClick: onNavigate } : {})}>Proceed to checkout</Link></Button>

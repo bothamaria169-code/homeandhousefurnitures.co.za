@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { bestCoupon, couponProblem, quote, type Quote } from "@/lib/pricing";
 import type { Coupon } from "@/lib/types";
+import { useShop } from "@/components/shop-context";
 import { useCart, type CartLine } from "./cart";
 import { usableCoupons, useUser } from "./user";
 
@@ -26,16 +27,17 @@ export interface CartView {
 export function useCartView(): CartView {
   const ready = useHydrated();
   const { lines, coupon: choice, shipping } = useCart();
+  const { rules, rewards } = useShop();
   const coupons = useUser((s) => s.coupons);
   const usedCodes = useUser((s) => s.usedCodes);
 
   return useMemo(() => {
     const list = ready ? lines : [];
-    const usable = usableCoupons({ coupons, usedCodes });
-    const plain = quote(list, null, shipping);
+    const usable = rewards ? usableCoupons({ coupons, usedCodes }) : [];
+    const plain = quote(list, null, shipping, rules);
     let coupon: Coupon | null = null;
     let couponNote: string | null = null;
-    if (choice.mode === "auto") coupon = bestCoupon(list, usable, shipping);
+    if (choice.mode === "auto") coupon = bestCoupon(list, usable, shipping, rules);
     if (choice.mode === "manual") {
       const picked = usable.find((c) => c.code === choice.code) ?? null;
       couponNote = !picked ? null
@@ -43,6 +45,6 @@ export function useCartView(): CartView {
         : couponProblem(picked, plain.subtotal - plain.bundleDiscount);
       coupon = couponNote ? null : picked;
     }
-    return { ready, lines: list, coupon, autoApplied: choice.mode === "auto" && coupon !== null, couponNote, totals: quote(list, coupon, shipping) };
-  }, [ready, lines, choice, shipping, coupons, usedCodes]);
+    return { ready, lines: list, coupon, autoApplied: choice.mode === "auto" && coupon !== null, couponNote, totals: quote(list, coupon, shipping, rules) };
+  }, [ready, lines, choice, shipping, coupons, usedCodes, rules, rewards]);
 }

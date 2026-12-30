@@ -2,7 +2,7 @@
 
 export type CategorySlug =
   | "sofas" | "beds" | "chairs" | "tables" | "storage"
-  | "lighting" | "decor" | "outdoor" | "kids" | "office";
+  | "lighting" | "decor" | "outdoor" | "kids" | "office" | "industrial";
 
 export interface Category {
   id: string;

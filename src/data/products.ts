@@ -37,6 +37,7 @@ const care: Record<CategorySlug, string> = {
   outdoor: "Rinse with a hose and mild soap. Store cushions indoors when it rains and cover in winter.",
   kids: "Wipe clean with a damp cloth. Check fixings every few months.",
   office: "Wipe clean with a damp cloth. Check castors and bolts every six months.",
+  industrial: "Wipe down with a damp cloth. Check bolts and fixings regularly and stay within the load limit.",
 };
 
 const seeds: Seed[] = [

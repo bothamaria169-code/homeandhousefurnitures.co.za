@@ -11,8 +11,8 @@ import { Card, EmptyState, PageTitle, Skeleton } from "@/components/ui/misc";
 import { provinceFromCode, PROVINCES } from "@/lib/address";
 import { fetchByIds } from "@/lib/api";
 import { addressSchemaFor, emailSchema, type CheckoutBody } from "@/lib/checkout-schema";
-import { collectionText } from "@/lib/order-status";
-import { coinsFor, collectionPoint, shippingRules } from "@/lib/site";
+import { useShop } from "@/components/shop-context";
+import { coinsFor } from "@/lib/site";
 import type { Address, Order, ShippingMethod } from "@/lib/types";
 import { cn, deliveryWindow, money } from "@/lib/utils";
 import { useCart } from "@/store/cart";
@@ -24,6 +24,7 @@ type FormKey = "email" | keyof Address;
 type Errors = Partial<Record<FormKey, string>>;
 
 export function CheckoutForm({ live, cancelled, highlightExpress }: { live: boolean; cancelled: string | null; highlightExpress: boolean }) {
+  const { rules, collection } = useShop();
   const router = useRouter();
   const view = useCartView();
   const { shipping, setShipping, refresh, clear } = useCart();
@@ -34,7 +35,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
   const [errors, setErrors] = useState<Errors>({});
   const [problem, setProblem] = useState<string | null>(null);
   const collect = shipping === "collection";
-  const canCollect = !live || collectionPoint.address !== "";
+  const canCollect = !live || collection !== "";
   const [busy, setBusy] = useState<"pay" | "express" | null>(null);
 
   useEffect(() => {
@@ -110,8 +111,8 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
   if (!view.lines.length) return <div className="pt-6"><EmptyState icon={<ShoppingCart />} title="Nothing to check out yet" body="Add something you love and come straight back." cta="Browse deals" href="/shop" /></div>;
 
   const methods: { id: ShippingMethod; label: string; days: readonly [number, number]; price: string }[] = [
-    { id: "standard", label: "Standard delivery", days: shippingRules.standardDays, price: view.totals.toFreeShipping === 0 ? "FREE" : money(shippingRules.standardFee) },
-    { id: "express", label: "Express delivery", days: shippingRules.expressDays, price: money(shippingRules.expressFee) },
+    { id: "standard", label: "Standard delivery", days: rules.standardDays, price: view.totals.freeStandard ? "FREE" : money(rules.standardFee) },
+    ...(rules.expressFee !== null ? [{ id: "express" as const, label: "Express delivery", days: rules.expressDays, price: money(rules.expressFee) }] : []),
   ];
   const text = (k: keyof Address, label: string, autoComplete: string, extra: { wrapClass?: string; inputMode?: "tel" | "numeric"; type?: string } = {}) => (
     <Field label={label} autoComplete={autoComplete} value={address[k]} error={errors[k]} onChange={(e) => setField(k, e.target.value)} onBlur={blur(k)} {...extra} />
@@ -141,7 +142,7 @@ export function CheckoutForm({ live, cancelled, highlightExpress }: { live: bool
                   </label>
                 );
               })}</div>
-              {collect && <p className="mt-3 text-xs">Collect from: <b>{collectionText}</b>. We&apos;ll contact you when your order is ready.</p>}
+              {collect && <p className="mt-3 text-xs">Collect from: <b>{collection || "Address to be confirmed"}</b>. We&apos;ll contact you when your order is ready.</p>}
             </fieldset>
           </Card>
           <Card><h2 className="mb-3 text-base">Contact</h2><Field label="Email" type="email" autoComplete="email" inputMode="email" value={email} error={errors.email} hint="For your receipt and tracking updates." onChange={(e) => { setEmail(e.target.value); setErrors((x) => ({ ...x, email: undefined })); }} onBlur={blur("email")} /></Card>

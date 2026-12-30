@@ -1,6 +1,8 @@
 import "server-only";
-import { collectionText, orderEta } from "./order-status";
+import { getSettings } from "./db";
+import { orderEta } from "./order-status";
 import type { QuoteRequest } from "./quote-schema";
+import { getShop } from "./shop";
 import { site } from "./site";
 import type { Order } from "./types";
 import { money } from "./utils";
@@ -29,8 +31,9 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export async function sendOrderConfirmation(o: Order): Promise<boolean> {
   if (!o.email) return false;
+  const { collection, rules } = getShop();
   const collect = o.shipping_method === "collection";
-  const arrival = collect ? `Collect from: ${collectionText}. ${orderEta(o)}.` : `Estimated arrival: ${orderEta(o)}`;
+  const arrival = collect ? `Collect from: ${collection || "address to be confirmed"}. ${orderEta(o, rules)}.` : `Estimated arrival: ${orderEta(o, rules)}`;
   const track = `${site.url}/track`;
   const line = (i: Order["items"][number]) => `${i.qty} x ${i.name} (${i.variant_label})`;
   const totals: [string, string][] = [
@@ -49,8 +52,11 @@ export async function sendOrderConfirmation(o: Order): Promise<boolean> {
   });
 }
 
+/** Set under Admin > Settings. The server setting is the fallback until then. */
+const teamEmail = () => getSettings()?.notifyEmail || process.env.SUPPORT_EMAIL;
+
 export async function sendSupportMessage(m: { email: string; topic: string; message: string }): Promise<boolean> {
-  const to = process.env.SUPPORT_EMAIL;
+  const to = teamEmail();
   if (!to) return false;
   return send({
     to, replyTo: m.email, subject: `${m.topic} question from the website`,
@@ -59,14 +65,17 @@ export async function sendSupportMessage(m: { email: string; topic: string; mess
   });
 }
 
-export async function sendQuoteRequest(q: QuoteRequest): Promise<boolean> {
-  const to = process.env.SUPPORT_EMAIL;
-  if (!to) return false;
-  const rows: [string, string][] = [
+export function quoteLines(q: QuoteRequest): [string, string][] {
+  return [
     ["For", q.kind], ["Name", q.name], ...(q.company ? [["Company", q.company] as [string, string]] : []),
     ["Email", q.email], ["Phone", q.phone], ["Delivery", q.delivery === "Deliver to me" ? `Deliver to ${q.area}` : q.delivery],
     ...q.items.map((i): [string, string] => [`${i.qty} x`, i.what]), ...(q.notes ? [["Notes", q.notes] as [string, string]] : []),
   ];
+}
+export async function sendQuoteRequest(q: QuoteRequest): Promise<boolean> {
+  const to = teamEmail();
+  if (!to) return false;
+  const rows = quoteLines(q);
   return send({
     to, replyTo: q.email, subject: `Quote request: ${q.kind}, ${q.name.replace(/\s+/g, " ")}`,
     text: rows.map(([a, b]) => `${a}: ${b}`).join("\n"),

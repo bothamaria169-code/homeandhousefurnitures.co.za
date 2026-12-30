@@ -1,4 +1,4 @@
-import { collectionPoint, shippingRules } from "./site";
+import type { DeliveryRules } from "./shop-types";
 import type { Order, OrderStatus } from "./types";
 import { deliveryWindow } from "./utils";
 
@@ -24,7 +24,4 @@ export function stepsFor(o: Order) {
     s.status === "shipped" ? { ...s, label: "Ready", note: "Come and collect it" }
       : s.status === "delivered" ? { ...s, label: "Collected", note: s.note } : s);
 }
-export const collectionText = collectionPoint.address
-  ? [collectionPoint.address, collectionPoint.hours].filter(Boolean).join(", ")
-  : "Address to be confirmed";
-export const orderEta = (o: Order) => o.shipping_method === "collection" ? "We'll contact you when it's ready" : deliveryWindow(o.created_at, o.shipping_method === "express" ? shippingRules.expressDays : shippingRules.standardDays);
+export const orderEta = (o: Order, rules: DeliveryRules) => o.shipping_method === "collection" ? "We'll contact you when it's ready" : deliveryWindow(o.created_at, o.shipping_method === "express" ? rules.expressDays : rules.standardDays);

@@ -1,16 +1,17 @@
 "use client";
-import { Archive, Armchair, Baby, BedDouble, Briefcase, CalendarCheck, Flower2, Lamp, Sofa, Table2, Trees, Users, type LucideIcon } from "lucide-react";
+import { Archive, Armchair, Baby, BedDouble, Briefcase, CalendarCheck, Factory, Flower2, Lamp, Sofa, Table2, Trees, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { FurnitureArt } from "@/components/product/furniture-art";
-import { categories } from "@/data/categories";
+import { useShop } from "@/components/shop-context";
 import { useUi } from "@/store/ui";
 
-export const categoryIcons: Record<string, LucideIcon> = { Sofa, BedDouble, Armchair, Table2, Archive, Lamp, Flower2, Trees, Baby, Briefcase };
+export const categoryIcons: Record<string, LucideIcon> = { Sofa, BedDouble, Armchair, Table2, Archive, Lamp, Flower2, Trees, Baby, Briefcase, Factory };
 
 export function CategoryGrid() {
+  const { categories } = useShop();
   return (
     <nav aria-label="Shop by category" className="rounded-xl bg-white p-2 lg:p-4">
-      <ul className="grid grid-cols-5 gap-1 lg:grid-cols-10">
+      <ul className="grid grid-cols-4 gap-1 sm:grid-cols-6 lg:flex lg:justify-around">
         {categories.map((c) => (
           <li key={c.id}>
             <Link href={`/shop?category=${c.slug}`} className="group flex flex-col items-center gap-1.5 rounded-lg py-1.5 text-2xs font-semibold lg:text-xs">
@@ -35,7 +36,9 @@ export function QuoteBanner() {
 
 export function GameStrip() {
   const open = useUi((s) => s.open);
+  const { rewards } = useShop();
   const tile = "flex min-h-[84px] items-center gap-3 rounded-xl p-3 text-left transition hover:brightness-[1.03]";
+  if (!rewards) return null;
   return (
     <section aria-label="Rewards" className="grid gap-2 sm:grid-cols-3 lg:gap-3">
       <button type="button" className={`${tile} bg-primary`} onClick={() => open("wheel")}>

@@ -45,7 +45,7 @@ export function LoginForm({ failed }: { failed: boolean }) {
         ) : (
           <>
             <div><h1 className="text-2xl">Sign in or join</h1><p className="mt-1 text-ink-muted">No password. New here? This creates your account.</p></div>
-            {!hasSupabase && <p className="rounded-lg bg-accent-soft p-3 text-xs"><b>Demo store.</b> Your details stay in this browser and no email is sent.</p>}
+            {!hasSupabase && <p className="rounded-lg bg-accent-soft p-3 text-xs">Your details stay in this browser and no email is sent.</p>}
             {hasSupabase && <div className="space-y-2"><Button variant="outline" size="lg" className="w-full" onClick={() => void social("google")}>Continue with Google</Button><Button variant="outline" size="lg" className="w-full" onClick={() => void social("facebook")}>Continue with Facebook</Button><p className="text-center text-xs text-ink-muted">or</p></div>}
             <form onSubmit={submit} noValidate className="space-y-3"><Field label="Email" type="email" autoComplete="email" value={email} error={error} onChange={(e) => { setEmail(e.target.value); setError(undefined); }} /><Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? "Sending…" : hasSupabase ? "Email me a sign-in link" : "Continue"}</Button></form>
             <p className="text-center text-xs"><Link href="/shop" className="underline">Keep shopping as a guest</Link></p>

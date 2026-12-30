@@ -3,7 +3,7 @@ import { Download, Pause, Play, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Countdown } from "@/components/product/bits";
-import { shippingRules } from "@/lib/site";
+import { useShop } from "@/components/shop-context";
 import { money } from "@/lib/utils";
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
@@ -32,13 +32,15 @@ export function AppBanner() {
 }
 
 export function AnnouncementBar({ flashEndsAt }: { flashEndsAt: string | null }) {
+  const { rules, rewards } = useShop();
   const [paused, setPaused] = useState(false);
   const group = (hidden: boolean) => (
     <div className="flex shrink-0 items-center" aria-hidden={hidden}>
-      <span className="px-6">🔥 FREE DELIVERY on orders {money(shippingRules.freeThreshold)}+</span>
+      {rules.freeThreshold !== null && <span className="px-6">🔥 FREE DELIVERY on orders {money(rules.freeThreshold)}+</span>}
       {flashEndsAt && <span className="flex items-center gap-1 px-6">⚡ Flash Sale ends in <Countdown endsAt={flashEndsAt} /></span>}
       <span className="px-6">🚚 We deliver, or you collect. Your choice</span>
-      <span className="px-6">🎁 Spin daily to win up to R200 off</span>
+      {rewards && <span className="px-6">🎁 Spin daily to win up to R200 off</span>}
+      <span className="px-6">🏭 Home, office and industrial furniture</span>
     </div>
   );
   return (

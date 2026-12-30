@@ -9,7 +9,8 @@ import { useAddToCart } from "@/components/product/use-add-to-cart";
 import { WishlistButton } from "@/components/product/wishlist-button";
 import { Button } from "@/components/ui/button";
 import { QtyStepper } from "@/components/ui/misc";
-import { MAX_QTY, shippingRules } from "@/lib/site";
+import { useShop } from "@/components/shop-context";
+import { MAX_QTY } from "@/lib/site";
 import type { Coupon, Product, Variant } from "@/lib/types";
 import { cn, deliveryWindow, money } from "@/lib/utils";
 import { defaultVariant, swatches } from "@/lib/variants";
@@ -21,6 +22,7 @@ type Axis = "color" | "size" | "material";
 const axes: { key: Axis; label: string }[] = [{ key: "color", label: "Colour" }, { key: "size", label: "Size" }, { key: "material", label: "Material" }];
 
 export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupon | null }) {
+  const { rules, checkout } = useShop();
   const router = useRouter();
   const ready = useHydrated();
   const addToCart = useAddToCart();
@@ -43,9 +45,10 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
     const inCart = useCart.getState().lines.filter((l) => l.variantId === picked?.id).reduce((s, l) => s + l.qty, 0);
     if (inCart < qty && !addToCart(p, picked, qty - inCart)) return;
     toast.dismiss();
-    router.push("/checkout");
+    router.push(checkout === "closed" ? "/quote?cart=1" : "/checkout");
   };
-  const days = shippingRules.standardDays;
+  const days = rules.standardDays;
+  const buyLabel = checkout === "closed" ? "Ask to buy" : "Buy now";
 
   return (
     <div className="space-y-4">
@@ -84,7 +87,7 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
               return (
                 <button key={value} type="button" aria-pressed={on} disabled={!v} onClick={() => choose(v)}
                   className={cn("flex min-h-11 items-center gap-2 rounded-lg border-2 bg-white px-3 text-xs font-semibold", on ? "border-primary bg-primary-soft" : "border-line hover:border-ink", out && "text-ink-muted line-through decoration-1")}>
-                  {key === "color" && <span aria-hidden className="h-5 w-5 rounded-full border border-black/20" style={{ background: swatches[value] ?? "#999" }} />}
+                  {key === "color" && swatches[value] && <span aria-hidden className="h-5 w-5 rounded-full border border-black/20" style={{ background: swatches[value] }} />}
                   {value}{out && <span className="sr-only">, sold out</span>}
                   {diff !== 0 && !out && <span className="font-normal text-ink-muted">{diff > 0 ? "+" : "−"}{money(Math.abs(diff))}</span>}
                 </button>
@@ -97,19 +100,19 @@ export function BuyBox({ product: p, coupon }: { product: Product; coupon: Coupo
       <div className="flex items-center gap-3"><span className="text-xs font-bold">Quantity</span><QtyStepper value={qty} max={Math.max(1, max)} onChange={setQty} label={p.name} /></div>
       <div className="hidden gap-2 lg:flex">
         <Button size="lg" variant="outline" className="flex-1 border-2 border-ink" disabled={!stock} onClick={() => addToCart(p, picked, qty)}><ShoppingCart size={18} aria-hidden />{stock ? "Add to cart" : "Sold out"}</Button>
-        <Button size="lg" className="flex-1" disabled={!stock} onClick={buyNow}>Buy now</Button>
+        <Button size="lg" className="flex-1" disabled={!stock} onClick={buyNow}>{buyLabel}</Button>
       </div>
 
       <Link href={`/quote?item=${encodeURIComponent(p.name)}`} className="flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink">Buying a few, or need it custom? Get a quote</Link>
       <div className="space-y-3 rounded-xl bg-white p-4 text-sm">
-        <p className="flex gap-3"><Truck size={20} className="shrink-0 text-success" aria-hidden /><span><b>{p.free_shipping || sale >= shippingRules.freeThreshold ? "Free shipping" : `Free shipping on orders ${money(shippingRules.freeThreshold)}+`}</b><br /><span className="text-ink-muted" suppressHydrationWarning>Arrives {deliveryWindow(new Date(), days)}</span></span></p>
-        <p className="flex gap-3"><Store size={20} className="shrink-0 text-success" aria-hidden /><span><b>Or collect it yourself</b><br /><span className="text-ink-muted">Free. Choose collection at checkout.</span></span></p>
+        <p className="flex gap-3"><Truck size={20} className="shrink-0 text-success" aria-hidden /><span><b>{p.free_shipping || (rules.freeThreshold !== null && sale >= rules.freeThreshold) ? "Free delivery" : rules.freeThreshold !== null ? `Free delivery on orders ${money(rules.freeThreshold)}+` : `Delivery ${money(rules.standardFee)}`}</b><br /><span className="text-ink-muted" suppressHydrationWarning>Arrives {deliveryWindow(new Date(), days)}</span></span></p>
+        <p className="flex gap-3"><Store size={20} className="shrink-0 text-success" aria-hidden /><span><b>Or collect it yourself</b><br /><span className="text-ink-muted">Free. Just tell us when you order.</span></span></p>
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-line bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="min-w-0 pl-1"><p className="price text-lg leading-tight text-danger-dark">{money(sale * qty)}</p>{base > sale && <s className="text-2xs text-ink-muted">{money(base * qty)}</s>}</div>
         <Button variant="outline" className="h-12 flex-1 px-2" disabled={!stock} onClick={() => addToCart(p, picked, qty)}>{stock ? "Add to cart" : "Sold out"}</Button>
-        <Button className="h-12 flex-1 px-2" disabled={!stock} onClick={buyNow}>Buy now</Button>
+        <Button className="h-12 flex-1 px-2" disabled={!stock} onClick={buyNow}>{buyLabel}</Button>
       </div>
     </div>
   );

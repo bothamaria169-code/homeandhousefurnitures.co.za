@@ -6,7 +6,7 @@ import { ProductGrid } from "@/components/product/product-grid";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/misc";
-import { categories } from "@/data/categories";
+import { useShop } from "@/components/shop-context";
 import { parseQuery, sortOptions } from "@/lib/query";
 import type { ProductPage } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -60,6 +60,7 @@ export function ShopView({ initial, search }: { initial: ProductPage; search: st
     return <button key={label} type="button" aria-pressed={on} className={chip(on)} onClick={() => set(on ? { min: null, max: null } : { min, max })}>{label}</button>;
   });
 
+  const { categories } = useShop();
   return (
     <>
       <div className="sticky top-[105px] z-30 -mx-3 bg-surface/95 px-3 py-2 backdrop-blur lg:top-[97px] lg:-mx-6 lg:px-6">

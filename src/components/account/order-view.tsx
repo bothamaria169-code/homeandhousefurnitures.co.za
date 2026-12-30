@@ -3,7 +3,8 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductImage } from "@/components/product/product-image";
-import { collectionText, currentStatus, orderEta, stepsFor } from "@/lib/order-status";
+import { useShop } from "@/components/shop-context";
+import { currentStatus, orderEta, stepsFor } from "@/lib/order-status";
 import type { Order } from "@/lib/types";
 import { cn, fullDate, money } from "@/lib/utils";
 
@@ -28,9 +29,10 @@ export function Timeline({ order }: { order: Order }) {
 }
 
 export function OrderCard({ order: o }: { order: Order }) {
+  const { rules, collection } = useShop();
   return (
     <article className="space-y-4 rounded-xl bg-white p-4" aria-label={`Order ${o.order_number}`}>
-      <header className="flex flex-wrap items-baseline justify-between gap-2"><div><h3 className="text-sm">{o.order_number}</h3><p className="text-xs text-ink-muted">{fullDate(o.created_at)}{o.demo && " · Demo order"}</p></div><p className="text-xs">{o.shipping_method === "collection" ? <>Collection: <b>{collectionText}</b><br />{orderEta(o)}</> : <>Estimated arrival <b>{orderEta(o)}</b></>}</p></header>
+      <header className="flex flex-wrap items-baseline justify-between gap-2"><div><h3 className="text-sm">{o.order_number}</h3><p className="text-xs text-ink-muted">{fullDate(o.created_at)}{o.demo && " · Demo order"}</p></div><p className="text-xs">{o.shipping_method === "collection" ? <>Collection: <b>{collection || "Address to be confirmed"}</b><br />{orderEta(o, rules)}</> : <>Estimated arrival <b>{orderEta(o, rules)}</b></>}</p></header>
       <Timeline order={o} />
       <ul className="space-y-2">{o.items.map((i) => (
         <li key={i.id} className="flex items-center gap-3 text-xs"><span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md"><ProductImage src={i.image} alt="" category={i.category} sizes="48px" /></span>

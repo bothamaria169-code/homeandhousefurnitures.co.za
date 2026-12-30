@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { CheckoutError, newOrderNumber, priceOrder } from "@/lib/checkout";
 import { checkoutSchema } from "@/lib/checkout-schema";
-import { collectionPoint, site } from "@/lib/site";
+import { getShop } from "@/lib/shop";
+import { site } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
 import { adminSupabase, userSupabase } from "@/lib/supabase/server";
 import type { Order } from "@/lib/types";
@@ -21,6 +22,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Please check your details." }, { status: 400 });
   }
   const body = parsed.data;
+
+  const shop = getShop();
+  if (shop.checkout === "closed") return NextResponse.json({ error: "Online payment isn't open yet. Please send us your cart as a quote request." }, { status: 503 });
 
   try {
     const { orderItems, totals, coupon } = await priceOrder(body.items, body.couponCode, body.shippingMethod);
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
 
     const stripe = getStripe();
     if (!stripe) return NextResponse.json({ order });
-    if (body.shippingMethod === "collection" && !collectionPoint.address) throw new CheckoutError("Collection isn't available yet. Please choose delivery.");
+    if (body.shippingMethod === "collection" && !shop.collection) throw new CheckoutError("Collection isn't available yet. Please choose delivery.");
 
     order.status = "pending";
     order.demo = false;

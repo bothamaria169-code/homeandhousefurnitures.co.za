@@ -13,6 +13,7 @@ import { COINS_COUPON_CODE, COINS_PER_COUPON, RAND_PER_COIN } from "@/lib/site";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { Order } from "@/lib/types";
 import { cn, isEmail } from "@/lib/utils";
+import { useShop } from "@/components/shop-context";
 import { useHydrated } from "@/store/hooks";
 import { useUi } from "@/store/ui";
 import { usableCoupons, useUser } from "@/store/user";
@@ -103,17 +104,19 @@ function Profile() {
 export function AccountView({ tab }: { tab: string }) {
   const ready = useHydrated();
   useSession();
+  const { rewards } = useShop();
   const profile = useUser((s) => s.profile);
   if (!ready) return <div className="space-y-3 pt-6" role="status" aria-label="Loading your account"><Skeleton className="h-9 w-48" /><Skeleton className="h-64" /></div>;
   const panel: Record<string, JSX.Element> = {
     orders: <Orders />, coupons: <Coupons />, coins: <CoinsTab />, addresses: <Addresses />, profile: <Profile key={profile?.email ?? "guest"} />,
     wishlist: <SavedGrid list="wishlist" empty={<EmptyState icon={<Heart />} title="Your wishlist is empty" body="Tap the heart on anything you like." cta="Find something" href="/shop" />} />,
   };
-  const current = tab in panel ? tab : "orders";
+  const shown = tabs.filter(([id]) => rewards || (id !== "coupons" && id !== "coins"));
+  const current = shown.some(([id]) => id === tab) ? tab : "orders";
   return (
     <>
       <div className="flex items-start justify-between gap-3"><PageTitle title={profile?.name ? `Hi, ${profile.name.split(" ")[0]}` : "Your account"} sub={profile ? profile.email : "You're browsing as a guest."} />{!profile && <Button asChild size="sm" className="mt-5"><Link href="/login">Sign in</Link></Button>}</div>
-      <nav aria-label="Account" className="no-scrollbar -mx-3 mb-3 flex gap-1.5 overflow-x-auto px-3">{tabs.map(([id, label]) => <Link key={id} href={`/account?tab=${id}`} scroll={false} aria-current={current === id ? "page" : undefined} className={cn("flex min-h-11 shrink-0 items-center rounded-full px-4 text-xs font-bold", current === id ? "bg-ink text-white" : "bg-white")}>{label}</Link>)}</nav>
+      <nav aria-label="Account" className="no-scrollbar -mx-3 mb-3 flex gap-1.5 overflow-x-auto px-3">{shown.map(([id, label]) => <Link key={id} href={`/account?tab=${id}`} scroll={false} aria-current={current === id ? "page" : undefined} className={cn("flex min-h-11 shrink-0 items-center rounded-full px-4 text-xs font-bold", current === id ? "bg-ink text-white" : "bg-white")}>{label}</Link>)}</nav>
       {panel[current]}
     </>
   );

@@ -14,4 +14,5 @@ export const categoryPhotos: Record<CategorySlug, string> = {
   outdoor: "1519710164239-da123dc03ef4",
   kids: "",
   office: "1518455027359-f3f8164ba6bd",
+  industrial: "",
 };

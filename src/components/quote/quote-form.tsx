@@ -1,22 +1,31 @@
 "use client";
 import { CircleCheck, Plus, Trash2 } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, TextField } from "@/components/ui/field";
 import { Card } from "@/components/ui/misc";
 import { getJson } from "@/lib/api";
 import { QUOTE_DELIVERY, QUOTE_FOR, quoteSchema } from "@/lib/quote-schema";
+import { useCart } from "@/store/cart";
 import { cn } from "@/lib/utils";
 
 interface Row { id: number; what: string; qty: string }
 
-export function QuoteForm({ item }: { item: string }) {
+export function QuoteForm({ item, fromCart }: { item: string; fromCart: boolean }) {
   const [v, setV] = useState({ name: "", company: "", email: "", phone: "", kind: QUOTE_FOR[0] as string, delivery: QUOTE_DELIVERY[0] as string, area: "", notes: "", website: "" });
   const [rows, setRows] = useState<Row[]>([{ id: 0, what: item, qty: "1" }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const nextId = useRef(1);
   const form = useRef<HTMLFormElement>(null);
+
+  // Coming from the cart: list what is in it. Runs after mount, because the cart lives in the browser.
+  useEffect(() => {
+    const lines = useCart.getState().lines.slice(0, 20);
+    if (!fromCart || !lines.length) return;
+    setRows(lines.map((l, i) => ({ id: i, what: (l.label === "Standard" ? l.name : `${l.name} (${l.label})`).slice(0, 200), qty: String(l.qty) })));
+    nextId.current = lines.length;
+  }, [fromCart]);
 
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => { setV({ ...v, [k]: e.target.value }); setErrors({ ...errors, [k]: "" }); };
   const setRow = (id: number, patch: Partial<Row>) => { setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r))); setErrors({}); };
@@ -36,6 +45,7 @@ export function QuoteForm({ item }: { item: string }) {
     setState("busy");
     try {
       await getJson("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data) });
+      if (fromCart) useCart.getState().clear();
       setState("sent");
       window.scrollTo({ top: 0 });
     } catch (err) {

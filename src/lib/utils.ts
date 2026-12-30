@@ -44,3 +44,5 @@ export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.tri
 export function dayKey(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+/** 082 123 4567 -> https://wa.me/27821234567 */
+export const whatsappLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "").replace(/^0/, "27")}`;
